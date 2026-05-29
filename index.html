@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基本情報技術者試験 模擬演習システム</title>
+<style>
+:root{
+  --bg:#0f1419; --panel:#161d26; --panel2:#1d2733; --line:#2a3340;
+  --ink:#e8edf2; --sub:#9aa7b4; --muted:#6b7785;
+  --accent:#3da9fc; --accent2:#2b8fd6;
+  --ok:#2ecc8f; --okbg:#11332a; --ng:#ff6b6b; --ngbg:#33181a;
+  --warn:#f5b945; --shadow:0 8px 30px rgba(0,0,0,.35);
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  background:radial-gradient(1200px 700px at 80% -10%,#1b2735 0%,var(--bg) 55%);
+  color:var(--ink); line-height:1.7; -webkit-font-smoothing:antialiased;
+  padding:0 16px 60px;
+}
+.wrap{max-width:860px;margin:0 auto}
+header.top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 4px 18px;flex-wrap:wrap;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,var(--accent),#6ad0ff);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:#06121d;font-size:20px;box-shadow:var(--shadow);
+}
+.brand h1{font-size:18px;letter-spacing:.02em}
+.brand p{font-size:12px;color:var(--sub)}
+.badge{font-size:12px;color:var(--sub);background:var(--panel);border:1px solid var(--line);
+  padding:6px 12px;border-radius:999px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:26px;margin-top:18px}
+h2.sec{font-size:15px;color:var(--accent);letter-spacing:.04em;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:4px;height:18px;background:var(--accent);border-radius:2px;display:inline-block}
+
+.opt-grid{display:grid;gap:10px}
+.choice{
+  border:1px solid var(--line);background:var(--panel2);border-radius:11px;
+  padding:14px 16px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px;
+  font-size:14px;
+}
+.choice:hover{border-color:var(--accent);transform:translateY(-1px)}
+.choice.sel{border-color:var(--accent);background:#13314a;box-shadow:0 0 0 1px var(--accent) inset}
+.choice .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);flex:none}
+.choice.sel .dot{border-color:var(--accent);background:var(--accent)}
+.choice small{color:var(--sub);font-size:12px}
+
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row > *{flex:1;min-width:120px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+.field input[type=number],.field select{
+  width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:10px;padding:11px 12px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+.btn{appearance:none;border:none;cursor:pointer;font-weight:700;font-size:15px;
+  border-radius:11px;padding:14px 22px;transition:.15s;font-family:inherit}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121d;
+  box-shadow:0 6px 18px rgba(61,169,252,.3)}
+.btn.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:130px}
+
+/* exam header bar */
+.exambar{
+  position:sticky;top:0;z-index:20;background:rgba(15,20,25,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 4px;margin:0 -16px 0;padding-left:16px;padding-right:16px;
+}
+.exambar .left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qcount{font-size:13px;color:var(--sub)}
+.qcount b{color:var(--ink);font-size:15px}
+.timer{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px}
+.timer.warn{color:var(--warn)}
+.timer.danger{color:var(--ng);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.timer .ic{font-size:16px;opacity:.8}
+
+.progress{height:6px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:14px 0 4px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#6ad0ff);
+  width:0;transition:width .3s}
+
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);margin-bottom:10px}
+.tag{background:var(--panel2);border:1px solid var(--line);padding:3px 10px;border-radius:999px;font-size:11px}
+.qtext{font-size:16px;font-weight:600;margin-bottom:18px;white-space:pre-wrap;line-height:1.8}
+
+/* feedback states */
+.choice.correct{border-color:var(--ok);background:var(--okbg)}
+.choice.correct .dot{border-color:var(--ok);background:var(--ok)}
+.choice.wrong{border-color:var(--ng);background:var(--ngbg)}
+.choice.wrong .dot{border-color:var(--ng);background:var(--ng)}
+.choice .mark{margin-left:auto;font-weight:800;font-size:13px}
+.choice.correct .mark{color:var(--ok)}
+.choice.wrong .mark{color:var(--ng)}
+
+.explain{margin-top:16px;border-radius:11px;padding:15px 16px;font-size:14px;border:1px solid var(--line);
+  background:var(--panel2);display:none}
+.explain.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.explain .head{font-weight:800;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.explain.ok .head{color:var(--ok)}
+.explain.ng .head{color:var(--ng)}
+.explain .body{color:var(--ink);white-space:pre-wrap}
+
+/* nav grid (jump) */
+.navgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.navgrid button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--sub);font-size:12px;cursor:pointer;font-family:inherit}
+.navgrid button.cur{border-color:var(--accent);color:var(--ink)}
+.navgrid button.answered{background:#1c3346;color:var(--ink)}
+
+/* result */
+.score-big{font-size:64px;font-weight:900;text-align:center;line-height:1;
+  background:linear-gradient(135deg,var(--accent),#6ad0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.score-sub{text-align:center;color:var(--sub);margin-top:8px;font-size:14px}
+.verdict{text-align:center;font-weight:800;font-size:18px;margin-top:14px;padding:10px;border-radius:11px}
+.verdict.pass{background:var(--okbg);color:var(--ok)}
+.verdict.fail{background:var(--ngbg);color:var(--ng)}
+.statline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.statline:last-child{border:none}
+.statline .v{font-weight:700}
+.bar{height:10px;border-radius:999px;background:var(--panel2);overflow:hidden;margin-top:5px}
+.bar > i{display:block;height:100%}
+.cat-row{margin:14px 0}
+.cat-row .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+
+.review-item{border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-top:12px;background:var(--panel2)}
+.review-item .q{font-size:14px;font-weight:600;white-space:pre-wrap}
+.review-item .a{font-size:13px;margin-top:8px}
+.review-item .a .your{color:var(--ng)}
+.review-item .a .corr{color:var(--ok)}
+.review-item .ex{font-size:13px;color:var(--sub);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;white-space:pre-wrap}
+.pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;margin-right:6px}
+.pill.ng{background:var(--ngbg);color:var(--ng)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;color:var(--sub);padding:10px;border-radius:8px;
+  cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;transition:.15s}
+.seg button.on{background:var(--accent);color:#06121d}
+.seg button *{pointer-events:none}
+@media(max-width:560px){.card{padding:18px}.qtext{font-size:15px}.score-big{font-size:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">FE</div>
+      <div>
+        <h1>基本情報技術者試験 模擬演習</h1>
+        <p>科目A・科目B / 全<span id="poolCount">--</span>問プール・ランダム出題</p>
+      </div>
+    </div>
+    <div class="badge hidden" id="modeBadge">START</div>
+  </header>
+
+  <!-- ============ START SCREEN ============ -->
+  <section id="startScreen">
+    <div class="card">
+      <h2 class="sec">出題モードを選択</h2>
+      <div class="seg" id="examSeg">
+        <button data-ex="A" class="on">科目A（知識）</button>
+        <button data-ex="B">科目B（疑似言語）</button>
+        <button data-ex="AB">A＋B 混合</button>
+      </div>
+      <p class="hint" id="examDesc">科目A：テクノロジ・マネジメント・ストラテジ全般の四択問題。本番は60問/90分。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">演習設定</h2>
+      <div class="row">
+        <div class="field">
+          <label>出題数</label>
+          <input type="number" id="numQ" value="20" min="1" max="300">
+          <p class="hint" id="availHint"></p>
+        </div>
+        <div class="field">
+          <label>制限時間（分）</label>
+          <input type="number" id="numMin" value="30" min="1" max="300">
+          <p class="hint">0で時間無制限</p>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div class="field">
+          <label>解説の表示タイミング</label>
+          <select id="fbMode">
+            <option value="instant">回答ごとに即時表示（学習向け）</option>
+            <option value="end">最後にまとめて表示（本番形式）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>分野（科目Aのみ有効）</label>
+          <select id="catSel"><option value="ALL">すべての分野</option></select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="startBtn">演習を開始する</button>
+      </div>
+      <p class="hint" style="margin-top:12px">※ 出題順・選択肢順は毎回シャッフルされます。同じ設定でも内容が変わります。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">プール内訳</h2>
+      <div id="catBreakdown"></div>
+    </div>
+  </section>
+
+  <!-- ============ EXAM SCREEN ============ -->
+  <section id="examScreen" class="hidden">
+    <div class="exambar">
+      <div class="left">
+        <span class="qcount">第 <b id="curNo">1</b> / <span id="totNo">20</span> 問</span>
+        <span class="tag" id="curCat">分野</span>
+      </div>
+      <div class="timer" id="timer"><span class="ic">⏱</span><span id="timeVal">--:--</span></div>
+    </div>
+    <div class="progress"><i id="progBar"></i></div>
+
+    <div class="card">
+      <div class="qmeta">
+        <span class="tag" id="examTag">科目A</span>
+        <span id="answeredCount">回答済 0</span>
+      </div>
+      <div class="qtext" id="qText">...</div>
+      <div class="opt-grid" id="choices"></div>
+
+      <div class="explain" id="explain">
+        <div class="head" id="exHead"></div>
+        <div class="body" id="exBody"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn ghost" id="prevBtn">← 前へ</button>
+        <button class="btn primary" id="nextBtn">次へ →</button>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn ghost" id="finishBtn">採点して終了</button>
+      </div>
+
+      <div class="navgrid" id="navGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT SCREEN ============ -->
+  <section id="resultScreen" class="hidden">
+    <div class="card">
+      <div class="score-big"><span id="scorePct">0</span><span style="font-size:28px">%</span></div>
+      <div class="score-sub"><span id="scoreRaw"></span> ・ 所要時間 <span id="elapsed"></span></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">サマリー</h2>
+      <div class="statline"><span>正解数</span><span class="v" id="sCorrect"></span></div>
+      <div class="statline"><span>不正解数</span><span class="v" id="sWrong"></span></div>
+      <div class="statline"><span>未回答数</span><span class="v" id="sBlank"></span></div>
+      <div class="statline"><span>1問あたり平均時間</span><span class="v" id="sAvg"></span></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">分野別の正答率</h2>
+      <div id="catStats"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">フィードバック</h2>
+      <div class="body" id="advice" style="font-size:14px;white-space:pre-wrap"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">問題ごとの復習</h2>
+      <div class="seg" id="revSeg" style="margin-bottom:6px">
+        <button data-f="all" class="on">すべて</button>
+        <button data-f="wrong">間違いのみ</button>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" id="retryBtn">同じ設定でもう一度</button>
+      <button class="btn ghost" id="homeBtn">設定に戻る</button>
+    </div>
+  </section>
+
+  <footer>基本情報技術者試験 模擬演習システム ・ ローカル完結（通信なし）<br>学習用教材。実際の出題傾向・配点とは異なる場合があります。</footer>
+</div>
+
+<script>
+const BANK = [{"cat": "基礎理論", "q": "2進数 1011 を10進数で表したものはどれか。", "choices": ["9", "11", "13", "15"], "ans": 1, "exp": "1011(2)=8+0+2+1=11。各桁の重み(8,4,2,1)に1のビットを掛けて合計する。", "exam": "A"}, {"cat": "基礎理論", "q": "10進数 25 を2進数で表したものはどれか。", "choices": ["11001", "10101", "11011", "10011"], "ans": 0, "exp": "25=16+8+1=11001(2)。16(2^4)+8(2^3)+1(2^0)。", "exam": "A"}, {"cat": "基礎理論", "q": "16進数 2F を10進数で表すといくつか。", "choices": ["31", "47", "45", "63"], "ans": 1, "exp": "2F=2×16+15=32+15=47。Fは10進で15。", "exam": "A"}, {"cat": "基礎理論", "q": "8ビットで表現できる符号なし整数の最大値はどれか。", "choices": ["127", "128", "255", "256"], "ans": 2, "exp": "8ビット符号なしは0〜255の256通り。最大値は2^8-1=255。", "exam": "A"}, {"cat": "基礎理論", "q": "2の補数表現で8ビットの -1 を表すビット列はどれか。", "choices": ["00000001", "11111110", "11111111", "10000001"], "ans": 2, "exp": "2の補数の-1は全ビット1の11111111。1の補数(11111110)に1を加える。", "exam": "A"}, {"cat": "基礎理論", "q": "論理積(AND)について、A=1, B=0 のときの A AND B の値はどれか。", "choices": ["0", "1", "不定", "エラー"], "ans": 0, "exp": "ANDは両方が1のときだけ1。片方が0なら結果は0。", "exam": "A"}, {"cat": "基礎理論", "q": "排他的論理和(XOR)で 1 XOR 1 の結果はどれか。", "choices": ["0", "1", "2", "不定"], "ans": 0, "exp": "XORは入力が異なるとき1、同じとき0。1と1は同じなので0。", "exam": "A"}, {"cat": "基礎理論", "q": "ド・モルガンの法則で NOT(A AND B) と等しいものはどれか。", "choices": ["NOT A AND NOT B", "NOT A OR NOT B", "A OR B", "NOT(A OR B)"], "ans": 1, "exp": "ド・モルガンの法則: ¬(A∧B)=¬A∨¬B。ANDの否定はORに、各項も否定される。", "exam": "A"}, {"cat": "基礎理論", "q": "ビットを左へ1ビット算術シフトする操作は、元の値に対して何倍する操作と等価か。", "choices": ["1/2倍", "2倍", "4倍", "変わらない"], "ans": 1, "exp": "左へ1ビットシフトは2倍。nビット左シフトで2^n倍になる。", "exam": "A"}, {"cat": "基礎理論", "q": "誤り検出に用いるパリティチェックで、偶数パリティの説明として正しいものはどれか。", "choices": ["データ部のビット数を偶数にする", "1のビット数が偶数になるよう付加する", "0のビット数を偶数にする", "必ず先頭ビットを1にする"], "ans": 1, "exp": "偶数パリティはデータ全体(パリティビット含む)の1の個数が偶数になるようパリティビットを付加する。", "exam": "A"}, {"cat": "基礎理論", "q": "浮動小数点数で発生する、近い大きさの2数の減算で有効桁が失われる現象はどれか。", "choices": ["丸め誤差", "桁あふれ", "桁落ち", "情報落ち"], "ans": 2, "exp": "桁落ちは値の近い2数の減算で有効桁数が大きく減少する現象。", "exam": "A"}, {"cat": "基礎理論", "q": "大きな数と小さな数の加算で、小さな数の一部が反映されない誤差はどれか。", "choices": ["桁落ち", "情報落ち", "丸め誤差", "打切り誤差"], "ans": 1, "exp": "情報落ちは絶対値の差が大きい数同士の演算で小さい方の下位桁が失われる現象。", "exam": "A"}, {"cat": "アルゴリズム", "q": "後入れ先出し(LIFO)のデータ構造はどれか。", "choices": ["キュー", "スタック", "リスト", "木"], "ans": 1, "exp": "スタックはLIFO(Last In First Out)。最後に入れたものを最初に取り出す。", "exam": "A"}, {"cat": "アルゴリズム", "q": "先入れ先出し(FIFO)のデータ構造はどれか。", "choices": ["スタック", "キュー", "ヒープ", "ハッシュ"], "ans": 1, "exp": "キューはFIFO(First In First Out)。待ち行列のように先に入れたものを先に出す。", "exam": "A"}, {"cat": "アルゴリズム", "q": "データ数nに対して計算量がO(n log n)となる代表的なソートはどれか。", "choices": ["バブルソート", "選択ソート", "クイックソート", "線形探索"], "ans": 2, "exp": "クイックソートやマージソートは平均O(n log n)。バブル・選択ソートはO(n^2)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "整列済み配列に対する二分探索の平均計算量はどれか。", "choices": ["O(1)", "O(log n)", "O(n)", "O(n^2)"], "ans": 1, "exp": "二分探索は探索範囲を半分ずつ絞るためO(log n)。ただし配列が整列済みである必要がある。", "exam": "A"}, {"cat": "アルゴリズム", "q": "線形探索(逐次探索)で要素数nのデータを探索するときの最悪計算量はどれか。", "choices": ["O(1)", "O(log n)", "O(n)", "O(n^2)"], "ans": 2, "exp": "線形探索は先頭から順に比較するため最悪n回比較し、O(n)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "再帰呼び出しの実行時に、戻り先や局所変数を保持するために使われるデータ構造はどれか。", "choices": ["キュー", "スタック", "ハッシュ表", "2分木"], "ans": 1, "exp": "関数呼び出しの戻り番地や局所変数はコールスタック(スタック)で管理される。", "exam": "A"}, {"cat": "アルゴリズム", "q": "ハッシュ法で異なるキーが同じ格納位置になることを何というか。", "choices": ["オーバーフロー", "コリジョン(衝突)", "アンダーフロー", "フラグメンテーション"], "ans": 1, "exp": "ハッシュ値が衝突することをコリジョン(衝突)という。チェイン法やオープンアドレス法で対処する。", "exam": "A"}, {"cat": "アルゴリズム", "q": "親子関係をもち、各ノードが最大2つの子をもつ木構造はどれか。", "choices": ["2分木", "連結リスト", "ハッシュ表", "スタック"], "ans": 0, "exp": "各ノードが高々2つの子をもつ木が2分木。探索木やヒープの基礎となる。", "exam": "A"}, {"cat": "アルゴリズム", "q": "バブルソートで隣接要素を比較・交換する操作の最悪計算量はどれか。", "choices": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"], "ans": 2, "exp": "バブルソートは隣接要素の比較交換を繰り返し、最悪・平均ともにO(n^2)。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "CPU内で次に実行する命令のアドレスを保持するレジスタはどれか。", "choices": ["アキュムレータ", "プログラムカウンタ", "命令レジスタ", "インデックスレジスタ"], "ans": 1, "exp": "プログラムカウンタ(PC)は次に実行する命令の番地を保持する。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "主記憶とCPUの速度差を埋めるために置かれる高速・小容量のメモリはどれか。", "choices": ["仮想記憶", "キャッシュメモリ", "補助記憶", "ROM"], "ans": 1, "exp": "キャッシュメモリはCPUと主記憶の間に置かれ、頻繁にアクセスするデータを高速に提供する。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "命令の処理を複数ステージに分け、流れ作業的に並行処理する高速化技法はどれか。", "choices": ["パイプライン", "仮想化", "スワッピング", "ポーリング"], "ans": 0, "exp": "パイプラインは命令を取出し・解読・実行などのステージに分け重ねて処理する。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "電源を切ると内容が消える揮発性メモリはどれか。", "choices": ["ROM", "フラッシュメモリ", "RAM", "ハードディスク"], "ans": 2, "exp": "RAMは揮発性で電源OFFで内容が消える。ROMやフラッシュは不揮発性。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "複数台のディスクにデータを分散・冗長化し信頼性や性能を高める技術はどれか。", "choices": ["RAID", "NAS", "SAN", "DAS"], "ans": 0, "exp": "RAIDは複数ディスクを組み合わせ、ストライピングやミラーリングで性能・信頼性を向上させる。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "データを2台のディスクに同じ内容で書き込み冗長性をもたせるRAIDレベルはどれか。", "choices": ["RAID0", "RAID1", "RAID5", "RAID6"], "ans": 1, "exp": "RAID1はミラーリング。同一データを2台に書き、片方が故障してもデータを保持できる。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "CPUが周辺装置の状態を繰り返し確認して入出力を制御する方式はどれか。", "choices": ["割込み方式", "DMA方式", "ポーリング方式", "チャネル方式"], "ans": 2, "exp": "ポーリングはCPUが定期的に装置の状態を問い合わせる方式。割込みは装置側から通知する。", "exam": "A"}, {"cat": "システム構成", "q": "稼働中の本番系と待機系を用意し、障害時に待機系へ切り替える構成はどれか。", "choices": ["デュアルシステム", "デュプレックスシステム", "クラスタ", "グリッド"], "ans": 1, "exp": "デュプレックスシステムは現用系と待機系をもち、障害時に切り替える。デュアルは2系統で同じ処理を並行実行する。", "exam": "A"}, {"cat": "システム構成", "q": "システムの稼働率を表す指標 MTBF/(MTBF+MTTR) は何を表すか。", "choices": ["故障率", "可用性(アベイラビリティ)", "信頼度", "保守性"], "ans": 1, "exp": "稼働率(可用性)=MTBF/(MTBF+MTTR)。平均故障間隔と平均修復時間から求める。", "exam": "A"}, {"cat": "システム構成", "q": "MTBF=900時間, MTTR=100時間 のときの稼働率はどれか。", "choices": ["0.7", "0.8", "0.9", "0.95"], "ans": 2, "exp": "稼働率=900/(900+100)=900/1000=0.9。", "exam": "A"}, {"cat": "システム構成", "q": "障害が起きても安全側に動作するよう設計する考え方はどれか。", "choices": ["フェールセーフ", "フールプルーフ", "フォールトトレラント", "フェールソフト"], "ans": 0, "exp": "フェールセーフは故障時に安全な状態へ向かう設計。信号機が赤で停止するなど。", "exam": "A"}, {"cat": "システム構成", "q": "利用者の誤操作があっても危険や故障につながらないようにする設計はどれか。", "choices": ["フェールセーフ", "フールプルーフ", "フォールトトレランス", "フェールソフト"], "ans": 1, "exp": "フールプルーフは利用者が誤った操作をしても問題が起きにくくする設計。", "exam": "A"}, {"cat": "システム構成", "q": "構成要素を冗長化し、一部が故障してもシステム全体を稼働させ続ける考え方はどれか。", "choices": ["フェールセーフ", "フールプルーフ", "フォールトトレランス", "ロールバック"], "ans": 2, "exp": "フォールトトレランスは故障が起きても機能を維持する設計思想。冗長化が代表手法。", "exam": "A"}, {"cat": "システム構成", "q": "複数の処理要求を一定期間ためてまとめて処理する形態はどれか。", "choices": ["リアルタイム処理", "バッチ処理", "対話処理", "トランザクション処理"], "ans": 1, "exp": "バッチ処理は一定量・一定期間のデータをまとめて一括処理する方式。", "exam": "A"}, {"cat": "システム構成", "q": "システムの単位時間あたりの処理件数を表す性能指標はどれか。", "choices": ["レスポンスタイム", "ターンアラウンドタイム", "スループット", "レイテンシ"], "ans": 2, "exp": "スループットは単位時間あたりに処理できる仕事量(処理件数)を表す。", "exam": "A"}, {"cat": "ソフトウェア", "q": "OSが複数のプロセスにCPU時間を細かく割り当てて並行実行に見せる方式はどれか。", "choices": ["スワッピング", "タイムシェアリング", "スプーリング", "ページング"], "ans": 1, "exp": "タイムシェアリング(時分割)はCPU時間を細かく分割して複数処理に割り当てる。", "exam": "A"}, {"cat": "ソフトウェア", "q": "主記憶を固定長のページに分割して管理する仮想記憶方式はどれか。", "choices": ["セグメント方式", "ページング方式", "スワッピング方式", "オーバーレイ方式"], "ans": 1, "exp": "ページング方式は主記憶と仮想記憶を固定長ページで管理する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "ページング方式で、必要なページが主記憶になく補助記憶から読み込む事象はどれか。", "choices": ["ページフォールト", "スラッシング", "フラグメンテーション", "デッドロック"], "ans": 0, "exp": "ページフォールトはアクセス対象ページが主記憶にないときに発生し、補助記憶から読み込む。", "exam": "A"}, {"cat": "ソフトウェア", "q": "ページの置換が頻発しシステム性能が著しく低下する現象はどれか。", "choices": ["デッドロック", "スラッシング", "スプーリング", "スタベーション"], "ans": 1, "exp": "スラッシングはページ置換が多発し処理よりI/Oに時間を費やす状態。", "exam": "A"}, {"cat": "ソフトウェア", "q": "複数のプロセスが互いの資源解放を待ち合い処理が進まなくなる状態はどれか。", "choices": ["スラッシング", "デッドロック", "スタベーション", "ライブロック"], "ans": 1, "exp": "デッドロックは複数プロセスが互いに相手の保持資源を待ち、永久に進めない状態。", "exam": "A"}, {"cat": "ソフトウェア", "q": "低速な装置への出力を一旦補助記憶にためてCPUの待ち時間を減らす技法はどれか。", "choices": ["スワッピング", "スプーリング", "バッファリング", "キャッシング"], "ans": 1, "exp": "スプーリングは印刷データなどを一旦ディスクにため、装置の処理を待たずにCPUを解放する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "ソースコードをまとめて機械語に翻訳し実行ファイルを作る言語処理系はどれか。", "choices": ["インタプリタ", "コンパイラ", "アセンブラ", "ローダ"], "ans": 1, "exp": "コンパイラはソース全体を一括翻訳する。インタプリタは逐次解釈実行する。", "exam": "A"}, {"cat": "データベース", "q": "関係データベースで行を一意に識別するための列(の組)はどれか。", "choices": ["外部キー", "主キー", "インデックス", "ビュー"], "ans": 1, "exp": "主キーはレコードを一意に識別する。NULLや重複を許さない。", "exam": "A"}, {"cat": "データベース", "q": "他の表の主キーを参照し、表間の関連を表す列はどれか。", "choices": ["主キー", "外部キー", "候補キー", "代替キー"], "ans": 1, "exp": "外部キーは別表の主キーを参照する列で、参照整合性を保つ。", "exam": "A"}, {"cat": "データベース", "q": "SQLでデータを取り出す命令はどれか。", "choices": ["INSERT", "UPDATE", "SELECT", "DELETE"], "ans": 2, "exp": "SELECTは表からデータを抽出するDML命令。INSERTは挿入、UPDATEは更新、DELETEは削除。", "exam": "A"}, {"cat": "データベース", "q": "SQLで重複行を取り除いて結果を得るために指定するキーワードはどれか。", "choices": ["UNIQUE", "DISTINCT", "GROUP BY", "HAVING"], "ans": 1, "exp": "SELECT DISTINCTで重複する行を除いた結果を取得する。", "exam": "A"}, {"cat": "データベース", "q": "トランザクションのACID特性のうち、処理が全て実行されるか全く実行されないかを保証する性質はどれか。", "choices": ["原子性(Atomicity)", "一貫性(Consistency)", "独立性(Isolation)", "永続性(Durability)"], "ans": 0, "exp": "原子性は処理がall-or-nothingであることを保証する。中途半端な状態を残さない。", "exam": "A"}, {"cat": "データベース", "q": "複数トランザクションの同時実行で互いに影響し合わないことを保証するACID特性はどれか。", "choices": ["原子性", "一貫性", "独立性(Isolation)", "永続性"], "ans": 2, "exp": "独立性(隔離性)は同時実行されるトランザクションが互いに干渉しないことを保証する。", "exam": "A"}, {"cat": "データベース", "q": "データの重複や矛盾を排除するために表を分割する設計手法はどれか。", "choices": ["正規化", "非正規化", "インデックス化", "シャーディング"], "ans": 0, "exp": "正規化は冗長性・更新異常を排除するためデータを適切な表に分割する設計手法。", "exam": "A"}, {"cat": "データベース", "q": "あるトランザクションが更新中のデータを他がアクセスできないようにする制御はどれか。", "choices": ["ロック", "コミット", "ロールバック", "チェックポイント"], "ans": 0, "exp": "ロックは同時アクセスによる不整合を防ぐ排他制御の手段。", "exam": "A"}, {"cat": "データベース", "q": "障害発生時にログを用いて更新前の状態に戻す処理はどれか。", "choices": ["ロールフォワード", "ロールバック", "コミット", "チェックポイント"], "ans": 1, "exp": "ロールバックはトランザクションを取り消し、更新前の状態に戻す。ロールフォワードは更新後へ復旧する。", "exam": "A"}, {"cat": "ネットワーク", "q": "TCP/IPでIPアドレスとMACアドレスの対応を解決するプロトコルはどれか。", "choices": ["DNS", "ARP", "DHCP", "ICMP"], "ans": 1, "exp": "ARPはIPアドレスから対応するMACアドレスを求めるプロトコル。", "exam": "A"}, {"cat": "ネットワーク", "q": "ドメイン名からIPアドレスを得るために用いるしくみはどれか。", "choices": ["DHCP", "DNS", "NAT", "ARP"], "ans": 1, "exp": "DNSはドメイン名とIPアドレスを相互変換する名前解決のしくみ。", "exam": "A"}, {"cat": "ネットワーク", "q": "ネットワーク機器に自動的にIPアドレスなどを割り当てるプロトコルはどれか。", "choices": ["DNS", "DHCP", "SMTP", "FTP"], "ans": 1, "exp": "DHCPは接続機器へIPアドレス・サブネットマスク・デフォルトゲートウェイなどを自動配布する。", "exam": "A"}, {"cat": "ネットワーク", "q": "Webページの転送に用いられるアプリケーション層プロトコルはどれか。", "choices": ["FTP", "SMTP", "HTTP", "SNMP"], "ans": 2, "exp": "HTTPはWebブラウザとサーバ間でHTMLなどを転送するプロトコル。", "exam": "A"}, {"cat": "ネットワーク", "q": "電子メールの送信に使われるプロトコルはどれか。", "choices": ["POP3", "IMAP", "SMTP", "HTTP"], "ans": 2, "exp": "SMTPはメール送信・転送に使う。受信はPOP3やIMAPを用いる。", "exam": "A"}, {"cat": "ネットワーク", "q": "プライベートIPアドレスとグローバルIPアドレスを相互変換する技術はどれか。", "choices": ["DNS", "NAT", "VPN", "ARP"], "ans": 1, "exp": "NATは内部のプライベートアドレスを外部のグローバルアドレスへ変換する。", "exam": "A"}, {"cat": "ネットワーク", "q": "OSI基本参照モデルで物理層は第何層か。", "choices": ["第1層", "第3層", "第4層", "第7層"], "ans": 0, "exp": "物理層は第1層。上に向かってデータリンク(2)・ネットワーク(3)・トランスポート(4)…と続く。", "exam": "A"}, {"cat": "ネットワーク", "q": "コネクション型で信頼性のあるデータ転送を提供するトランスポート層プロトコルはどれか。", "choices": ["UDP", "TCP", "IP", "ICMP"], "ans": 1, "exp": "TCPはコネクション確立・再送制御により信頼性ある通信を提供する。UDPはコネクションレス。", "exam": "A"}, {"cat": "ネットワーク", "q": "255.255.255.0 のサブネットマスクでホスト部に使えるビット数はどれか。", "choices": ["8ビット", "16ビット", "24ビット", "32ビット"], "ans": 0, "exp": "255.255.255.0は上位24ビットがネットワーク部、残り8ビットがホスト部。", "exam": "A"}, {"cat": "ネットワーク", "q": "1台の物理回線を複数の論理的な通信路に分けて同時利用する技術はどれか。", "choices": ["ルーティング", "多重化(マルチプレクシング)", "カプセル化", "ブロードキャスト"], "ans": 1, "exp": "多重化は1つの回線を分割して複数の通信を同時に流す技術。時分割・周波数分割など。", "exam": "A"}, {"cat": "セキュリティ", "q": "情報セキュリティの3要素(CIA)に含まれないものはどれか。", "choices": ["機密性", "完全性", "可用性", "効率性"], "ans": 3, "exp": "情報セキュリティのCIAは機密性・完全性・可用性。効率性は含まれない。", "exam": "A"}, {"cat": "セキュリティ", "q": "暗号化と復号で同じ鍵を使う暗号方式はどれか。", "choices": ["共通鍵暗号方式", "公開鍵暗号方式", "ハイブリッド暗号", "量子暗号"], "ans": 0, "exp": "共通鍵(対称鍵)暗号は暗号化と復号に同一の鍵を使う。高速だが鍵配送が課題。", "exam": "A"}, {"cat": "セキュリティ", "q": "暗号化と復号で異なる鍵(公開鍵と秘密鍵)を使う方式はどれか。", "choices": ["共通鍵暗号方式", "公開鍵暗号方式", "シーザー暗号", "ストリーム暗号"], "ans": 1, "exp": "公開鍵暗号は公開鍵で暗号化し対の秘密鍵で復号する。RSAなどが代表。", "exam": "A"}, {"cat": "セキュリティ", "q": "送信者のなりすましやデータ改ざんを検出するための技術はどれか。", "choices": ["デジタル署名", "ファイアウォール", "プロキシ", "VPN"], "ans": 0, "exp": "デジタル署名は秘密鍵で署名し公開鍵で検証することで、本人性と非改ざんを保証する。", "exam": "A"}, {"cat": "セキュリティ", "q": "正規サイトを装い偽サイトへ誘導して個人情報を盗む手口はどれか。", "choices": ["フィッシング", "DoS攻撃", "SQLインジェクション", "ブルートフォース"], "ans": 0, "exp": "フィッシングは偽メールや偽サイトで利用者を騙し認証情報などを詐取する手口。", "exam": "A"}, {"cat": "セキュリティ", "q": "Webアプリの入力欄に不正なSQL文を入れてDBを操作する攻撃はどれか。", "choices": ["クロスサイトスクリプティング", "SQLインジェクション", "セッションハイジャック", "DoS攻撃"], "ans": 1, "exp": "SQLインジェクションは入力値にSQL文を混入させDBを不正に操作する攻撃。入力値検証で防ぐ。", "exam": "A"}, {"cat": "セキュリティ", "q": "大量のパケットを送り付けてサービスを停止させる攻撃はどれか。", "choices": ["DoS攻撃", "フィッシング", "盗聴", "リプレイ攻撃"], "ans": 0, "exp": "DoS(サービス妨害)攻撃は過剰な負荷をかけサービスを停止に追い込む。複数台からの場合DDoS。", "exam": "A"}, {"cat": "セキュリティ", "q": "総当たりで考えられる文字の組合せを試しパスワードを破る攻撃はどれか。", "choices": ["辞書攻撃", "ブルートフォース攻撃", "レインボー攻撃", "ソーシャルエンジニアリング"], "ans": 1, "exp": "ブルートフォース(総当たり)攻撃は全パターンを試行してパスワードを解読する。", "exam": "A"}, {"cat": "セキュリティ", "q": "内部ネットワークと外部の境界で通信を制御し不正アクセスを防ぐしくみはどれか。", "choices": ["ファイアウォール", "ルータ", "ハブ", "リピータ"], "ans": 0, "exp": "ファイアウォールはパケットを監視・制御し許可されない通信を遮断する。", "exam": "A"}, {"cat": "セキュリティ", "q": "利用者の本人確認で、知識・所持・生体の2要素以上を組み合わせる認証はどれか。", "choices": ["シングルサインオン", "多要素認証", "パスワード認証", "リスクベース認証"], "ans": 1, "exp": "多要素認証は知識(パスワード)・所持(トークン)・生体(指紋)など異なる要素を併用する。", "exam": "A"}, {"cat": "セキュリティ", "q": "利用者IDとパスワードを盗んで本人になりすます行為を防ぐため、ログイン試行回数を制限する対策が有効な攻撃はどれか。", "choices": ["SQLインジェクション", "ブルートフォース攻撃", "クロスサイトスクリプティング", "標的型攻撃"], "ans": 1, "exp": "試行回数制限(アカウントロック)は総当たり=ブルートフォース攻撃に有効。", "exam": "A"}, {"cat": "開発技法", "q": "開発工程を上流から下流へ順に進め前工程に戻らない開発モデルはどれか。", "choices": ["ウォーターフォールモデル", "スパイラルモデル", "アジャイル", "プロトタイピング"], "ans": 0, "exp": "ウォーターフォールは要件定義→設計→実装→テストと順に進める伝統的モデル。", "exam": "A"}, {"cat": "開発技法", "q": "短い反復(イテレーション)で動くソフトを継続的に作る開発手法はどれか。", "choices": ["ウォーターフォール", "アジャイル", "V字モデル", "ビッグバン"], "ans": 1, "exp": "アジャイルは短期間の反復開発で変化に柔軟に対応する。スクラムやXPが代表。", "exam": "A"}, {"cat": "開発技法", "q": "プログラムの内部構造に着目してテストケースを設計する技法はどれか。", "choices": ["ブラックボックステスト", "ホワイトボックステスト", "回帰テスト", "負荷テスト"], "ans": 1, "exp": "ホワイトボックステストは内部論理(分岐や経路)に着目する。命令網羅や分岐網羅など。", "exam": "A"}, {"cat": "開発技法", "q": "仕様(入出力)に着目し内部構造を見ずに行うテスト技法はどれか。", "choices": ["ホワイトボックステスト", "ブラックボックステスト", "単体テスト", "結合テスト"], "ans": 1, "exp": "ブラックボックステストは入力に対する出力の正しさを確認する。同値分割や境界値分析を用いる。", "exam": "A"}, {"cat": "開発技法", "q": "モジュール単体の動作を個別に検証するテストはどれか。", "choices": ["単体テスト", "結合テスト", "システムテスト", "受入テスト"], "ans": 0, "exp": "単体テストは個々のモジュール内部の動作を検証する最初の段階のテスト。", "exam": "A"}, {"cat": "開発技法", "q": "オブジェクト指向で、データと操作を1つにまとめ内部を隠蔽する概念はどれか。", "choices": ["継承", "カプセル化", "多態性", "抽象化"], "ans": 1, "exp": "カプセル化はデータと手続きをまとめ、内部実装を隠して外部に必要なインタフェースだけ公開する。", "exam": "A"}, {"cat": "開発技法", "q": "オブジェクト指向で、上位クラスの性質を下位クラスが引き継ぐしくみはどれか。", "choices": ["カプセル化", "継承", "多態性", "委譲"], "ans": 1, "exp": "継承はスーパークラスの属性・メソッドをサブクラスが受け継ぐ。", "exam": "A"}, {"cat": "マネジメント", "q": "プロジェクトの作業を階層的に分解し管理しやすくした構成図はどれか。", "choices": ["ガントチャート", "WBS", "PERT図", "アローダイアグラム"], "ans": 1, "exp": "WBS(Work Breakdown Structure)は作業を階層的に分解して全体を見える化する。", "exam": "A"}, {"cat": "マネジメント", "q": "作業の所要日数と前後関係から全体の最短完了日数(クリティカルパス)を求める図はどれか。", "choices": ["ガントチャート", "アローダイアグラム(PERT図)", "散布図", "管理図"], "ans": 1, "exp": "アローダイアグラム(PERT図)は作業の順序関係を矢印で表し、クリティカルパスを分析する。", "exam": "A"}, {"cat": "マネジメント", "q": "横軸に時間、縦軸に作業項目をとり進捗を棒で示す図はどれか。", "choices": ["ガントチャート", "PERT図", "パレート図", "特性要因図"], "ans": 0, "exp": "ガントチャートは各作業の開始・終了を横棒で表し進捗管理に使う。", "exam": "A"}, {"cat": "ストラテジ", "q": "原因と結果の関係を魚の骨のように整理する図はどれか。", "choices": ["パレート図", "特性要因図", "散布図", "管理図"], "ans": 1, "exp": "特性要因図(フィッシュボーン図)は結果(特性)に影響する要因を体系的に整理する。", "exam": "A"}, {"cat": "ストラテジ", "q": "項目を大きい順に並べた棒グラフと累積比率の折れ線で重点を把握する図はどれか。", "choices": ["パレート図", "ヒストグラム", "散布図", "レーダチャート"], "ans": 0, "exp": "パレート図はABC分析に使われ、上位項目が全体に占める割合を視覚化する(80:20の法則)。", "exam": "A"}, {"cat": "ストラテジ", "q": "2つの変数の相関関係を点の散らばりで表す図はどれか。", "choices": ["散布図", "管理図", "パレート図", "特性要因図"], "ans": 0, "exp": "散布図は2変数の関係(正の相関・負の相関・無相関)を点の分布で表す。", "exam": "A"}, {"cat": "ストラテジ", "q": "自社の強み・弱み・機会・脅威を分析するフレームワークはどれか。", "choices": ["3C分析", "SWOT分析", "PPM", "バリューチェーン"], "ans": 1, "exp": "SWOT分析はStrength・Weakness・Opportunity・Threatの4観点で内部・外部環境を分析する。", "exam": "A"}, {"cat": "ストラテジ", "q": "損益分岐点の説明として正しいものはどれか。", "choices": ["利益が最大になる売上高", "売上高と総費用が等しくなる売上高", "固定費がゼロになる点", "変動費が最小になる点"], "ans": 1, "exp": "損益分岐点は売上高=総費用(固定費+変動費)となり利益も損失もゼロになる売上高。", "exam": "A"}, {"cat": "ストラテジ", "q": "知的財産権のうち、ソフトウェアのプログラムを保護するのは主にどれか。", "choices": ["特許権", "著作権", "商標権", "意匠権"], "ans": 1, "exp": "プログラム(ソースコード)は著作物として著作権で保護される。アイデア・手法は特許の対象になりうる。", "exam": "A"}, {"cat": "ストラテジ", "q": "企業の労働者派遣に関し、派遣先と派遣労働者の関係として正しいものはどれか。", "choices": ["雇用契約を結ぶ", "指揮命令関係をもつ", "賃金を直接支払う", "社会保険を負担する"], "ans": 1, "exp": "派遣では雇用契約は派遣元と結び、派遣先は業務上の指揮命令を行う。SES(準委任)とは指揮命令の所在が異なる点に注意。", "exam": "A"}, {"cat": "ストラテジ", "q": "発注者の指揮命令を受けず、成果物の完成に対して責任を負う契約はどれか。", "choices": ["派遣契約", "請負契約", "準委任契約", "雇用契約"], "ans": 1, "exp": "請負は仕事の完成を約束し成果物に責任を負う。指揮命令は受注者側にある。", "exam": "A"}, {"cat": "ストラテジ", "q": "業務の遂行(役務の提供)を約束し、成果物の完成責任を負わない契約はどれか。", "choices": ["請負契約", "準委任契約", "派遣契約", "売買契約"], "ans": 1, "exp": "準委任契約は役務提供が目的で完成責任を負わない。SES契約は準委任に当たることが多い。", "exam": "A"}, {"cat": "基礎理論", "q": "集合A={1,2,3}, B={2,3,4} のとき A∩B(積集合)はどれか。", "choices": ["{1,2,3,4}", "{2,3}", "{1,4}", "{}"], "ans": 1, "exp": "積集合は両方に共通する要素。2と3が共通。", "exam": "A"}, {"cat": "基礎理論", "q": "集合A={1,2,3}, B={3,4} のとき A∪B(和集合)はどれか。", "choices": ["{3}", "{1,2}", "{1,2,3,4}", "{4}"], "ans": 2, "exp": "和集合はどちらかに含まれる要素全体。重複は1つにまとめる。", "exam": "A"}, {"cat": "基礎理論", "q": "真理値表で、入力が両方とも0または両方とも1のとき1になる論理演算はどれか。", "choices": ["XOR", "XNOR(一致)", "NAND", "NOR"], "ans": 1, "exp": "XNOR(一致回路)は入力が同じとき1。XORの否定。", "exam": "A"}, {"cat": "基礎理論", "q": "10進数 0.5 を2進数で表すとどれか。", "choices": ["0.1", "0.01", "0.11", "0.001"], "ans": 0, "exp": "0.5=1/2=2^-1なので2進では0.1。", "exam": "A"}, {"cat": "基礎理論", "q": "ある事象の起こる確率が0.2のとき、起こらない確率はどれか。", "choices": ["0.2", "0.5", "0.8", "1.0"], "ans": 2, "exp": "余事象の確率=1-0.2=0.8。全事象の確率は1。", "exam": "A"}, {"cat": "基礎理論", "q": "8ビットを1バイトとするとき、1キロバイト(1KB=1024バイト)は何ビットか。", "choices": ["1024", "2048", "8192", "10240"], "ans": 2, "exp": "1024バイト×8ビット=8192ビット。", "exam": "A"}, {"cat": "基礎理論", "q": "符号化で、よく出る文字ほど短いビット列を割り当て圧縮効率を高める方式はどれか。", "choices": ["固定長符号", "ハフマン符号", "BCD符号", "グレイ符号"], "ans": 1, "exp": "ハフマン符号は出現頻度の高い記号に短い符号を割り当てる可変長符号。", "exam": "A"}, {"cat": "基礎理論", "q": "アナログ信号を一定間隔で測定しデジタル化する処理の最初の段階はどれか。", "choices": ["量子化", "標本化(サンプリング)", "符号化", "復号"], "ans": 1, "exp": "A/D変換は標本化→量子化→符号化の順。標本化は時間方向に離散化する。", "exam": "A"}, {"cat": "アルゴリズム", "q": "配列の途中への要素挿入が苦手だが、添字による直接アクセスが高速なデータ構造はどれか。", "choices": ["連結リスト", "配列", "スタック", "キュー"], "ans": 1, "exp": "配列は添字でO(1)アクセスできるが、途中挿入・削除は要素移動が必要でO(n)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "要素の挿入・削除が高速だがランダムアクセスが苦手なデータ構造はどれか。", "choices": ["配列", "連結リスト", "ハッシュ表", "ヒープ"], "ans": 1, "exp": "連結リストはポインタ付け替えで挿入削除がO(1)だが、任意要素へのアクセスはたどる必要がありO(n)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "データを昇順に並べる処理を表す用語はどれか。", "choices": ["マージ", "ソート(整列)", "サーチ", "マッピング"], "ans": 1, "exp": "ソートはデータを一定の順序(昇順・降順)に並べ替える処理。", "exam": "A"}, {"cat": "アルゴリズム", "q": "2つの整列済みデータ列を1つの整列済み列に統合する操作はどれか。", "choices": ["マージ", "ソート", "サーチ", "ハッシュ"], "ans": 0, "exp": "マージは整列済みの列同士を比較しながら1つの整列列にまとめる操作。マージソートで使う。", "exam": "A"}, {"cat": "アルゴリズム", "q": "流れ図(フローチャート)でひし形の記号が表すものはどれか。", "choices": ["処理", "判断(分岐)", "入出力", "端子"], "ans": 1, "exp": "ひし形は判断(条件分岐)を表す。長方形は処理、平行四辺形は入出力。", "exam": "A"}, {"cat": "アルゴリズム", "q": "同じ処理を繰り返す制御構造はどれか。", "choices": ["順次", "選択", "反復", "再帰"], "ans": 2, "exp": "反復(ループ)は条件が成り立つ間、同じ処理を繰り返す構造。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "CPUの性能指標で1秒間に実行できる命令数(百万単位)を表すものはどれか。", "choices": ["MIPS", "FLOPS", "bps", "dpi"], "ans": 0, "exp": "MIPSは1秒間に実行する命令数を百万単位で表す。FLOPSは浮動小数点演算性能。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "クロック周波数が1GHzのCPUの1クロックの周期はどれか。", "choices": ["1秒", "1ミリ秒", "1マイクロ秒", "1ナノ秒"], "ans": 3, "exp": "1GHz=10^9Hz。周期=1/10^9秒=1ナノ秒。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "DRAMの特徴として正しいものはどれか。", "choices": ["不揮発性で書換え不可", "リフレッシュ動作が必要", "SRAMより高速", "フラッシュメモリの一種"], "ans": 1, "exp": "DRAMはコンデンサで記憶するため定期的なリフレッシュが必要。主記憶に使われる。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "GPUが特に得意とする処理はどれか。", "choices": ["逐次的な分岐処理", "大量データの並列演算", "ファイル入出力", "割込み制御"], "ans": 1, "exp": "GPUは多数のコアで並列演算を行い、画像処理や機械学習に適する。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "USB接続でデータ転送と給電を1本のケーブルで行える特徴を何というか。", "choices": ["バスパワー", "ホットプラグ", "プラグアンドプレイ", "デイジーチェーン"], "ans": 0, "exp": "バスパワーはUSBケーブル経由で電力を供給するしくみ。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "機器を電源を入れたまま接続・取り外しできる機能はどれか。", "choices": ["プラグアンドプレイ", "ホットプラグ(ホットスワップ)", "バスパワー", "オートラン"], "ans": 1, "exp": "ホットプラグは稼働中に機器を着脱できる機能。", "exam": "A"}, {"cat": "ソフトウェア", "q": "ファイルやディレクトリを階層的に管理する構造はどれか。", "choices": ["フラットファイル", "木構造(ディレクトリ)", "ネットワーク構造", "リレーショナル"], "ans": 1, "exp": "ファイルシステムはディレクトリを根とする木構造で管理されることが多い。", "exam": "A"}, {"cat": "ソフトウェア", "q": "プログラムが使うメモリ領域のうち、動的に確保・解放する領域はどれか。", "choices": ["スタック領域", "ヒープ領域", "コード領域", "レジスタ"], "ans": 1, "exp": "ヒープ領域はmallocやnewで動的に確保するメモリ。スタックは関数呼び出しで自動管理される。", "exam": "A"}, {"cat": "ソフトウェア", "q": "複数のソフトを連携させるための公開された接続仕様はどれか。", "choices": ["API", "CLI", "GUI", "SDK"], "ans": 0, "exp": "API(Application Programming Interface)はソフト間連携のための仕様。", "exam": "A"}, {"cat": "ソフトウェア", "q": "オープンソースソフトウェア(OSS)の説明として正しいものはどれか。", "choices": ["必ず無償である", "ソースコードが公開され改変・再配布が認められる", "商用利用は禁止される", "著作権が放棄されている"], "ans": 1, "exp": "OSSはソースコードが公開され、ライセンスの下で改変・再配布が許される。無償とは限らない。", "exam": "A"}, {"cat": "ソフトウェア", "q": "複数の処理単位を同時並行に実行できる、プロセス内の実行単位はどれか。", "choices": ["スレッド", "タスク", "ジョブ", "セッション"], "ans": 0, "exp": "スレッドはプロセス内の実行単位で、メモリ空間を共有して並行動作する。", "exam": "A"}, {"cat": "データベース", "q": "表(テーブル)の列のことを関係モデルで何と呼ぶか。", "choices": ["タプル", "属性(アトリビュート)", "ドメイン", "レコード"], "ans": 1, "exp": "関係モデルで列は属性(アトリビュート)、行はタプル(組)と呼ぶ。", "exam": "A"}, {"cat": "データベース", "q": "WHERE句で部分一致検索を行うときに使う演算子はどれか。", "choices": ["IN", "BETWEEN", "LIKE", "EXISTS"], "ans": 2, "exp": "LIKE演算子は%や_を使い部分一致・パターン検索を行う。", "exam": "A"}, {"cat": "データベース", "q": "集計関数で行数を数えるものはどれか。", "choices": ["SUM", "AVG", "COUNT", "MAX"], "ans": 2, "exp": "COUNTは行数を数える。SUMは合計、AVGは平均、MAXは最大値。", "exam": "A"}, {"cat": "データベース", "q": "複数の表を共通の列で結びつける操作はどれか。", "choices": ["射影", "選択", "結合(JOIN)", "和"], "ans": 2, "exp": "結合(JOIN)は複数表を関連列で連結する関係演算。", "exam": "A"}, {"cat": "データベース", "q": "関係演算で特定の列だけを取り出す操作はどれか。", "choices": ["選択", "射影", "結合", "併合"], "ans": 1, "exp": "射影は指定した列(属性)だけを抽出する。選択は条件に合う行を抽出する。", "exam": "A"}, {"cat": "データベース", "q": "データの実体をもたず、SQLの問合せ結果を仮想的な表として扱うものはどれか。", "choices": ["インデックス", "ビュー", "シーケンス", "トリガ"], "ans": 1, "exp": "ビューは問合せ定義に基づく仮想表。実データは元の表にある。", "exam": "A"}, {"cat": "ネットワーク", "q": "同一LAN内で機器を接続し、宛先MACアドレスを見て転送する装置はどれか。", "choices": ["リピータ", "スイッチングハブ", "ルータ", "モデム"], "ans": 1, "exp": "スイッチングハブ(L2スイッチ)はMACアドレスを学習し宛先ポートにのみ転送する。", "exam": "A"}, {"cat": "ネットワーク", "q": "異なるネットワーク間を接続し最適経路でパケットを中継する装置はどれか。", "choices": ["ハブ", "ルータ", "リピータ", "ブリッジ"], "ans": 1, "exp": "ルータはIPアドレスを基に経路選択しネットワーク間を中継する。", "exam": "A"}, {"cat": "ネットワーク", "q": "伝送速度100Mビット/秒の回線で1Gバイトを送る理論時間に最も近いものはどれか。", "choices": ["8秒", "80秒", "800秒", "0.8秒"], "ans": 1, "exp": "1Gバイト=8Gビット=8000Mビット。8000/100=80秒。", "exam": "A"}, {"cat": "ネットワーク", "q": "暗号化通信を行いインターネット経由で安全な仮想専用線を構築する技術はどれか。", "choices": ["NAT", "VPN", "DMZ", "VLAN"], "ans": 1, "exp": "VPNは公衆網上に暗号化されたトンネルを作り専用線のように使う。", "exam": "A"}, {"cat": "ネットワーク", "q": "HTTPに暗号化(TLS)を加え安全に通信するプロトコルはどれか。", "choices": ["FTP", "HTTPS", "SMTP", "Telnet"], "ans": 1, "exp": "HTTPSはHTTPにTLS/SSLの暗号化を加えたプロトコル。通信の盗聴・改ざんを防ぐ。", "exam": "A"}, {"cat": "ネットワーク", "q": "IPv4アドレスは何ビットで構成されるか。", "choices": ["16ビット", "32ビット", "64ビット", "128ビット"], "ans": 1, "exp": "IPv4は32ビット。IPv6は128ビットでアドレス空間が大幅に拡張された。", "exam": "A"}, {"cat": "セキュリティ", "q": "受信したファイルが改ざんされていないことを確認するために用いる短い値はどれか。", "choices": ["公開鍵", "ハッシュ値", "セッションID", "乱数"], "ans": 1, "exp": "ハッシュ値(メッセージダイジェスト)を比較することでデータの完全性を検証できる。", "exam": "A"}, {"cat": "セキュリティ", "q": "利用者になりすますため通信を傍受しセッション情報を奪う攻撃はどれか。", "choices": ["セッションハイジャック", "DoS攻撃", "ゼロデイ攻撃", "バッファオーバフロー"], "ans": 0, "exp": "セッションハイジャックはセッションIDを盗み正規利用者になりすます攻撃。", "exam": "A"}, {"cat": "セキュリティ", "q": "脆弱性の修正パッチ公開前にその弱点を突く攻撃はどれか。", "choices": ["ゼロデイ攻撃", "辞書攻撃", "リプレイ攻撃", "中間者攻撃"], "ans": 0, "exp": "ゼロデイ攻撃は修正前の未知・未対策の脆弱性を悪用する攻撃。", "exam": "A"}, {"cat": "セキュリティ", "q": "電子メールの添付や偽装で侵入し情報を盗む特定組織狙いの攻撃はどれか。", "choices": ["標的型攻撃", "DoS攻撃", "総当たり攻撃", "リプレイ攻撃"], "ans": 0, "exp": "標的型攻撃は特定組織を狙い、業務メールを装うなどして侵入する。", "exam": "A"}, {"cat": "セキュリティ", "q": "ウイルス対策ソフトが既知のウイルスを検出するために用いるものはどれか。", "choices": ["シグネチャ(定義ファイル)", "ファイアウォール", "プロキシ", "CAPTCHA"], "ans": 0, "exp": "シグネチャ(ウイルス定義ファイル)と照合してマルウェアを検出する。最新化が重要。", "exam": "A"}, {"cat": "セキュリティ", "q": "アクセス権限を必要最小限に絞る情報セキュリティの原則はどれか。", "choices": ["最小権限の原則", "多重防御", "責務分離", "フェールセーフ"], "ans": 0, "exp": "最小権限の原則は業務遂行に必要な最小限の権限だけを与える考え方。", "exam": "A"}, {"cat": "セキュリティ", "q": "情報資産に対するリスクを特定・分析・評価し対応策を決める一連の活動はどれか。", "choices": ["インシデント対応", "リスクマネジメント", "BCP", "監査"], "ans": 1, "exp": "リスクマネジメントはリスクの特定・分析・評価・対応のプロセス全体を指す。", "exam": "A"}, {"cat": "セキュリティ", "q": "組織の情報セキュリティ方針や運用を定めた文書体系の最上位はどれか。", "choices": ["セキュリティポリシー(基本方針)", "対策基準", "実施手順", "ガイドライン"], "ans": 0, "exp": "情報セキュリティポリシーは基本方針・対策基準・実施手順の3階層の最上位に位置する。", "exam": "A"}, {"cat": "マネジメント", "q": "ITサービスの運用管理のベストプラクティスをまとめた枠組みはどれか。", "choices": ["ITIL", "COBIT", "PMBOK", "CMMI"], "ans": 0, "exp": "ITILはITサービスマネジメントのベストプラクティス集。", "exam": "A"}, {"cat": "マネジメント", "q": "サービス提供者と利用者の間でサービス品質水準を合意した文書はどれか。", "choices": ["SLA", "NDA", "RFP", "MOU"], "ans": 0, "exp": "SLA(Service Level Agreement)はサービス品質の目標水準を定めた合意。", "exam": "A"}, {"cat": "マネジメント", "q": "システム化の提案を依頼するためベンダに提示する文書はどれか。", "choices": ["RFP", "RFI", "SLA", "WBS"], "ans": 0, "exp": "RFP(提案依頼書)は要件を示しベンダに提案を求める文書。RFIは情報提供依頼。", "exam": "A"}, {"cat": "マネジメント", "q": "継続的改善のためのPDCAサイクルの順序として正しいものはどれか。", "choices": ["Plan→Do→Check→Act", "Do→Plan→Act→Check", "Check→Act→Plan→Do", "Plan→Check→Do→Act"], "ans": 0, "exp": "PDCAはPlan(計画)→Do(実行)→Check(評価)→Act(改善)を繰り返す。", "exam": "A"}, {"cat": "マネジメント", "q": "システム監査で監査人に求められる立場はどれか。", "choices": ["開発担当として参加", "被監査部門から独立", "運用責任を兼務", "経営者の指揮下で開発"], "ans": 1, "exp": "監査の客観性確保のため、監査人は被監査部門から独立していることが求められる。", "exam": "A"}, {"cat": "ストラテジ", "q": "複数事業を市場成長率と市場占有率で分類し資源配分を検討する手法はどれか。", "choices": ["SWOT分析", "PPM(プロダクトポートフォリオマネジメント)", "3C分析", "4P分析"], "ans": 1, "exp": "PPMは事業を花形・問題児・金のなる木・負け犬に分類し投資判断を行う。", "exam": "A"}, {"cat": "ストラテジ", "q": "マーケティングの4Pに含まれないものはどれか。", "choices": ["Product", "Price", "Place", "People"], "ans": 3, "exp": "4PはProduct・Price・Place・Promotion。Peopleは含まれない(7Pでは含む)。", "exam": "A"}, {"cat": "ストラテジ", "q": "固定費200万円、製品1個あたり利益(限界利益)2千円のとき損益分岐点の販売数量はどれか。", "choices": ["100個", "500個", "1000個", "2000個"], "ans": 2, "exp": "損益分岐点数量=固定費÷1個あたり限界利益=2,000,000÷2,000=1000個。", "exam": "A"}, {"cat": "ストラテジ", "q": "個人情報を取り扱う事業者が遵守すべき日本の法律はどれか。", "choices": ["不正アクセス禁止法", "個人情報保護法", "著作権法", "特定商取引法"], "ans": 1, "exp": "個人情報保護法は個人情報の適正な取扱いを定める。", "exam": "A"}, {"cat": "ストラテジ", "q": "他人のIDやパスワードを無断で使いシステムに侵入する行為を禁じる法律はどれか。", "choices": ["個人情報保護法", "不正アクセス禁止法", "著作権法", "電子署名法"], "ans": 1, "exp": "不正アクセス禁止法は他人の識別符号での不正ログインなどを禁じる。", "exam": "A"}, {"cat": "ストラテジ", "q": "派遣労働者の受入れ期間や待遇などを定める法律はどれか。", "choices": ["労働基準法", "労働者派遣法", "下請法", "独占禁止法"], "ans": 1, "exp": "労働者派遣法は派遣事業の適正運営と派遣労働者の保護を目的とする。", "exam": "A"}, {"cat": "マネジメント", "q": "プロジェクトの工程の遅れが全体の完了日に直結する、余裕(フロート)がゼロの経路はどれか。", "choices": ["クリティカルパス", "マイルストーン", "ベースライン", "ボトルネック"], "ans": 0, "exp": "クリティカルパスは全体所要時間を決める最長経路。ここが遅れると全体が遅れる。", "exam": "A"}, {"cat": "マネジメント", "q": "ソフトウェアの規模や工数を見積もる手法で、機能の数や複雑さから算出するものはどれか。", "choices": ["ファンクションポイント法", "COCOMO", "類推見積り", "三点見積り"], "ans": 0, "exp": "ファンクションポイント法は外部入出力やファイル数など機能量から規模を見積もる。", "exam": "A"}, {"cat": "基礎理論", "q": "データ量の単位で、テラ(T)の次に大きい接頭語はどれか。", "choices": ["ギガ", "メガ", "ペタ", "キロ"], "ans": 2, "exp": "接頭語は…キロ<メガ<ギガ<テラ<ペタ<エクサ…の順。テラの次はペタ。", "exam": "A"}, {"cat": "基礎理論", "q": "応答時間1ミリ秒は何秒か。", "choices": ["0.001秒", "0.000001秒", "1000秒", "0.1秒"], "ans": 0, "exp": "1ミリ秒=10^-3秒=0.001秒。マイクロ秒は10^-6秒。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数 1100 と 1010 のビットごとの論理和(OR)はどれか。", "choices": ["1000", "1110", "0110", "1111"], "ans": 1, "exp": "OR は各桁どちらかが1なら1。1100 OR 1010=1110。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数 1100 と 1010 のビットごとの論理積(AND)はどれか。", "choices": ["1000", "1110", "0100", "0010"], "ans": 0, "exp": "AND は両方1のときだけ1。上位桁のみ両方1で1000。", "exam": "A"}, {"cat": "基礎理論", "q": "ビットを右へ2ビット論理シフトすると元の値は何倍になるか。", "choices": ["4倍", "2倍", "1/2倍", "1/4倍"], "ans": 3, "exp": "右へnビットシフトは1/2^n倍。2ビットで1/4倍。", "exam": "A"}, {"cat": "基礎理論", "q": "16進数 FF は10進数でいくつか。", "choices": ["15", "127", "255", "256"], "ans": 2, "exp": "FF=15×16+15=240+15=255。8ビット全て1に相当。", "exam": "A"}, {"cat": "基礎理論", "q": "真理値 A=0 のとき NOT A の値はどれか。", "choices": ["0", "1", "不定", "A"], "ans": 1, "exp": "NOT(否定)は値を反転する。0の否定は1。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数の各桁の重みで、右から4桁目(2^3)の重みはどれか。", "choices": ["2", "4", "8", "16"], "ans": 2, "exp": "2進の桁の重みは右から1,2,4,8…。4桁目は2^3=8。", "exam": "A"}, {"cat": "基礎理論", "q": "データ圧縮で、元のデータに完全に戻せる圧縮方式はどれか。", "choices": ["可逆圧縮", "非可逆圧縮", "量子化", "標本化"], "ans": 0, "exp": "可逆圧縮(ロスレス)は完全に元へ復元できる。ZIPなど。JPEGは非可逆。", "exam": "A"}, {"cat": "基礎理論", "q": "コンピュータが扱う最小の情報単位はどれか。", "choices": ["バイト", "ビット", "ワード", "ニブル"], "ans": 1, "exp": "ビットは0か1の最小単位。8ビットで1バイト。", "exam": "A"}, {"cat": "アルゴリズム", "q": "変数の値を入れ替える(交換する)際に一般に必要となるものはどれか。", "choices": ["一時変数", "配列", "ポインタのみ", "スタック必須"], "ans": 0, "exp": "2変数の交換には通常、退避用の一時変数を1つ用意する。", "exam": "A"}, {"cat": "アルゴリズム", "q": "次の処理で、ループが実行される回数はどれか。「i を1から10まで1ずつ増やしながら繰り返す」", "choices": ["9回", "10回", "11回", "無限"], "ans": 1, "exp": "1,2,…,10 の10回実行される。", "exam": "A"}, {"cat": "アルゴリズム", "q": "配列の先頭要素の添字を0とする方式を何というか。", "choices": ["1始まり", "0始まり(ゼロオリジン)", "負始まり", "可変始まり"], "ans": 1, "exp": "多くの言語は0始まり(ゼロオリジン)で、先頭要素の添字が0。", "exam": "A"}, {"cat": "アルゴリズム", "q": "木構造で、子をもたない末端のノードを何というか。", "choices": ["根(ルート)", "葉(リーフ)", "枝", "幹"], "ans": 1, "exp": "葉(リーフ)は子をもたない末端ノード。根は最上位ノード。", "exam": "A"}, {"cat": "アルゴリズム", "q": "データを優先度順に取り出せる、半順序木を用いたデータ構造はどれか。", "choices": ["スタック", "キュー", "ヒープ(優先度付きキュー)", "ハッシュ表"], "ans": 2, "exp": "ヒープは親が子より優先(大小)という条件をもつ木で、優先度付きキューに使う。", "exam": "A"}, {"cat": "アルゴリズム", "q": "関数が自分自身を呼び出すプログラミング技法はどれか。", "choices": ["反復", "再帰", "分岐", "並列"], "ans": 1, "exp": "再帰は関数が自分自身を呼び出す手法。階乗やフィボナッチなどで使う。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "主記憶への読み書きを介さずCPUが直接演算に使う最も高速な記憶はどれか。", "choices": ["キャッシュ", "レジスタ", "主記憶", "補助記憶"], "ans": 1, "exp": "レジスタはCPU内部の最高速な記憶。次いでキャッシュ、主記憶、補助記憶の順に低速・大容量。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "記憶階層を高速・小容量から低速・大容量に並べた順序として正しいものはどれか。", "choices": ["主記憶→レジスタ→キャッシュ→補助記憶", "レジスタ→キャッシュ→主記憶→補助記憶", "キャッシュ→レジスタ→補助記憶→主記憶", "補助記憶→主記憶→キャッシュ→レジスタ"], "ans": 1, "exp": "高速・小容量の順:レジスタ→キャッシュ→主記憶→補助記憶。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "CPUを介さずに周辺装置と主記憶間で直接データ転送する方式はどれか。", "choices": ["ポーリング", "DMA", "割込み", "スプール"], "ans": 1, "exp": "DMA(Direct Memory Access)はCPUを介さず装置と主記憶を直接転送し負荷を軽減する。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "入出力装置が処理完了をCPUに知らせ、CPUが現処理を中断して対応する方式はどれか。", "choices": ["ポーリング", "割込み", "パイプライン", "キャッシュ"], "ans": 1, "exp": "割込みは装置側からCPUへ通知し、CPUが処理を中断して割込みハンドラを実行する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "複数の利用者やプログラムが資源を共有する際、整合性を保つための同期手段はどれか。", "choices": ["セマフォ", "コンパイラ", "ローダ", "リンカ"], "ans": 0, "exp": "セマフォは排他制御・同期に使うしくみ。資源の同時利用数を制御する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "別々に翻訳されたモジュールを結合し1つの実行プログラムにするものはどれか。", "choices": ["コンパイラ", "リンカ", "ローダ", "デバッガ"], "ans": 1, "exp": "リンカは複数のオブジェクトモジュールやライブラリを結合して実行形式を生成する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "プログラムを主記憶に読み込み実行可能にするものはどれか。", "choices": ["コンパイラ", "リンカ", "ローダ", "エディタ"], "ans": 2, "exp": "ローダは実行プログラムを主記憶に配置し実行できる状態にする。", "exam": "A"}, {"cat": "ソフトウェア", "q": "プログラムの誤り(バグ)を見つけて修正する作業を何というか。", "choices": ["コーディング", "デバッグ", "リファクタリング", "テスト設計"], "ans": 1, "exp": "デバッグは欠陥を発見・特定し修正する作業。", "exam": "A"}, {"cat": "データベース", "q": "SQLでグループごとに集計するために使う句はどれか。", "choices": ["ORDER BY", "GROUP BY", "WHERE", "JOIN"], "ans": 1, "exp": "GROUP BYは指定列の値ごとにグループ化し集計関数と併用する。", "exam": "A"}, {"cat": "データベース", "q": "GROUP BYでグループ化した結果に対して条件を付ける句はどれか。", "choices": ["WHERE", "HAVING", "ORDER BY", "DISTINCT"], "ans": 1, "exp": "HAVINGは集計後のグループに条件を付ける。WHEREは集計前の行に対する条件。", "exam": "A"}, {"cat": "データベース", "q": "SQLで結果を昇順・降順に並べ替える句はどれか。", "choices": ["GROUP BY", "ORDER BY", "HAVING", "WHERE"], "ans": 1, "exp": "ORDER BYは結果を並べ替える。ASC(昇順)/DESC(降順)を指定できる。", "exam": "A"}, {"cat": "データベース", "q": "データの整合性を保つため、外部キーが参照する主キーの存在を保証する制約はどれか。", "choices": ["一意制約", "参照整合性制約", "非NULL制約", "チェック制約"], "ans": 1, "exp": "参照整合性制約は外部キーの値が参照先に存在することを保証する。", "exam": "A"}, {"cat": "データベース", "q": "2つのトランザクションが互いの完了を待ち合いどちらも進めなくなる状態を解消する一手段はどれか。", "choices": ["コミット", "ロールバックによる一方の中断", "インデックス追加", "正規化"], "ans": 1, "exp": "デッドロック解消の一手段は一方のトランザクションをロールバックして中断させること。", "exam": "A"}, {"cat": "ネットワーク", "q": "電子メール受信で、サーバにメールを残したまま複数端末から閲覧できるプロトコルはどれか。", "choices": ["POP3", "IMAP", "SMTP", "FTP"], "ans": 1, "exp": "IMAPはサーバ上でメールを管理し複数端末から同期して閲覧できる。POP3はダウンロード型。", "exam": "A"}, {"cat": "ネットワーク", "q": "Webの通信で利用者を識別するためサーバが端末に保存する小さなデータはどれか。", "choices": ["クッキー(Cookie)", "キャッシュ", "セッションID", "トークン"], "ans": 0, "exp": "クッキーはWebサーバが発行しブラウザに保存される小さなデータ。状態管理に使う。", "exam": "A"}, {"cat": "ネットワーク", "q": "通信プロトコルを階層化する利点として最も適切なものはどれか。", "choices": ["通信速度が必ず上がる", "各層を独立に変更・実装できる", "暗号化が不要になる", "アドレスが不要になる"], "ans": 1, "exp": "階層化により各層の責務を分離でき、ある層の変更が他に影響しにくくなる。", "exam": "A"}, {"cat": "ネットワーク", "q": "無線LANで通信を暗号化する規格として現在推奨されるものはどれか。", "choices": ["WEP", "WPA2/WPA3", "SSID", "MACフィルタ"], "ans": 1, "exp": "WPA2/WPA3は強固な暗号化方式。WEPは脆弱で非推奨。", "exam": "A"}, {"cat": "セキュリティ", "q": "複数システムへ一度の認証でログインできるしくみはどれか。", "choices": ["多要素認証", "シングルサインオン(SSO)", "ワンタイムパスワード", "生体認証"], "ans": 1, "exp": "SSOは一度の認証で複数サービスを利用できる。利便性が高い反面、認証情報漏えい時の影響は大きい。", "exam": "A"}, {"cat": "セキュリティ", "q": "一定時間ごとや一回限り有効なパスワードを用いる認証はどれか。", "choices": ["固定パスワード", "ワンタイムパスワード", "パスフレーズ", "共通鍵"], "ans": 1, "exp": "ワンタイムパスワード(OTP)は一度きり有効で、盗聴・再利用に強い。", "exam": "A"}, {"cat": "セキュリティ", "q": "データのバックアップを遠隔地にも保管する主な目的はどれか。", "choices": ["処理速度向上", "災害時のデータ保全", "通信費削減", "暗号強度向上"], "ans": 1, "exp": "遠隔地保管は火災・地震など現地災害でも別拠点でデータを守るため。", "exam": "A"}, {"cat": "セキュリティ", "q": "入力データに不正なスクリプトを埋め込み他利用者のブラウザで実行させる攻撃はどれか。", "choices": ["SQLインジェクション", "クロスサイトスクリプティング(XSS)", "DoS攻撃", "総当たり攻撃"], "ans": 1, "exp": "XSSは脆弱なWebに悪意あるスクリプトを埋め込み閲覧者のブラウザで実行させる。出力時のエスケープで防ぐ。", "exam": "A"}, {"cat": "セキュリティ", "q": "マルウェアのうち、自己増殖してネットワーク経由で拡散するものはどれか。", "choices": ["トロイの木馬", "ワーム", "スパイウェア", "アドウェア"], "ans": 1, "exp": "ワームは単独で自己増殖しネットワークを通じて拡散する。トロイの木馬は正規ソフトを装う。", "exam": "A"}, {"cat": "セキュリティ", "q": "利用者を欺いて機密情報を聞き出す、技術に頼らない攻撃手法はどれか。", "choices": ["ソーシャルエンジニアリング", "ブルートフォース", "ゼロデイ攻撃", "SQLインジェクション"], "ans": 0, "exp": "ソーシャルエンジニアリングは人の心理的隙を突いて情報を入手する非技術的手法。", "exam": "A"}, {"cat": "マネジメント", "q": "品質管理で用いる、データの分布(ばらつき)を棒の高さで表す図はどれか。", "choices": ["ヒストグラム", "パレート図", "散布図", "管理図"], "ans": 0, "exp": "ヒストグラムはデータを区間ごとに度数で表し分布の形を把握する。", "exam": "A"}, {"cat": "マネジメント", "q": "工程が安定状態にあるかを時系列で監視し、管理限界線で異常を判断する図はどれか。", "choices": ["ヒストグラム", "管理図", "特性要因図", "親和図"], "ans": 1, "exp": "管理図は中心線と上下の管理限界線で工程のばらつきを監視する。", "exam": "A"}, {"cat": "ストラテジ", "q": "顧客・競合・自社の3つの視点で事業環境を分析する手法はどれか。", "choices": ["SWOT分析", "3C分析", "PPM", "4P"], "ans": 1, "exp": "3C分析はCustomer(顧客)・Competitor(競合)・Company(自社)の観点で分析する。", "exam": "A"}, {"cat": "ストラテジ", "q": "商品開発から販売までの一連の付加価値の連鎖を分析する考え方はどれか。", "choices": ["バリューチェーン", "サプライチェーン", "ロジスティクス", "アライアンス"], "ans": 0, "exp": "バリューチェーンは企業活動を価値を生む活動の連鎖として捉え競争優位の源泉を分析する。", "exam": "A"}, {"cat": "ストラテジ", "q": "他社にない独自の中核的能力・強みを指す経営用語はどれか。", "choices": ["コアコンピタンス", "シナジー", "ニッチ", "ベンチマーク"], "ans": 0, "exp": "コアコンピタンスは競合が模倣しにくい自社固有の中核的な強み。", "exam": "A"}, {"cat": "ストラテジ", "q": "発注元と下請事業者の取引の公正を図り、不当な行為を規制する法律はどれか。", "choices": ["下請法", "独占禁止法", "労働者派遣法", "製造物責任法(PL法)"], "ans": 0, "exp": "下請法(下請代金支払遅延等防止法)は親事業者の優越的地位の濫用を防ぐ。", "exam": "A"}, {"cat": "ストラテジ", "q": "製品の欠陥により損害が生じた場合の製造業者の賠償責任を定める法律はどれか。", "choices": ["PL法(製造物責任法)", "下請法", "特定商取引法", "景品表示法"], "ans": 0, "exp": "PL法は製造物の欠陥による被害について製造業者等の損害賠償責任を定める。", "exam": "A"}, {"cat": "基礎理論", "q": "ある処理の所要時間を計測したら 0.5秒 だった。これは何ミリ秒か。", "choices": ["5ミリ秒", "50ミリ秒", "500ミリ秒", "5000ミリ秒"], "ans": 2, "exp": "1秒=1000ミリ秒。0.5秒=500ミリ秒。", "exam": "A"}, {"cat": "基礎理論", "q": "状態が4通りある情報を表すのに必要な最小ビット数はどれか。", "choices": ["1ビット", "2ビット", "3ビット", "4ビット"], "ans": 1, "exp": "2ビットで2^2=4通り表せる。n通りには切上げでlog2(n)ビット必要。", "exam": "A"}, {"cat": "基礎理論", "q": "正規分布で平均±1標準偏差(σ)の範囲に含まれるデータのおよその割合はどれか。", "choices": ["約50%", "約68%", "約95%", "約99%"], "ans": 1, "exp": "正規分布では平均±1σに約68%、±2σに約95%、±3σに約99.7%が含まれる。", "exam": "A"}, {"cat": "アルゴリズム", "q": "データ件数が増えても処理時間がほぼ一定の計算量はどれか。", "choices": ["O(1)", "O(n)", "O(n^2)", "O(2^n)"], "ans": 0, "exp": "O(1)は定数時間。入力サイズに関係なく一定時間で処理が終わる。", "exam": "A"}, {"cat": "アルゴリズム", "q": "入力サイズに対し処理時間が指数関数的に増える計算量はどれか。", "choices": ["O(log n)", "O(n)", "O(n log n)", "O(2^n)"], "ans": 3, "exp": "O(2^n)は指数時間で、入力が増えると爆発的に処理時間が増える。", "exam": "A"}, {"cat": "科目B", "q": "次の手続き proc は、整数の配列 data[1..n] の全要素の合計を求める。\n\n  sum ← 0\n  i ← 1\n  while ( i ≦ n )\n    sum ← sum + data[i]\n    i ← i + 1\n  endwhile\n  return sum\n\nこの手続きの計算量(時間計算量)として正しいものはどれか。", "choices": ["O(1)", "O(log n)", "O(n)", "O(n^2)"], "ans": 2, "exp": "while ループは i を1からnまで1ずつ増やしながらn回実行する。各回は定数時間なので合計はO(n)。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "次のプログラムは配列 a[1..5] の最大値を求める。\n\n  max ← a[1]\n  i ← 2\n  while ( i ≦ 5 )\n    if ( a[i] > max )\n      max ← a[i]\n    endif\n    i ← i + 1\n  endwhile\n\n配列 a が {3, 8, 1, 9, 4} のとき、手続き終了時の max の値はどれか。", "choices": ["3", "8", "9", "4"], "ans": 2, "exp": "max を先頭3で初期化し、より大きい値が来るたび更新する。8→9と更新され、最終的に最大値9。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "次の再帰関数 f(n) を考える。\n\n  関数 f(n)\n    if ( n ≦ 1 )\n      return 1\n    else\n      return n × f(n - 1)\n    endif\n\nf(4) の値はどれか。", "choices": ["4", "10", "24", "16"], "ans": 2, "exp": "これは階乗。f(4)=4×f(3)=4×3×f(2)=4×3×2×f(1)=4×3×2×1=24。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "スタックに対して順に push(1), push(2), push(3), pop, push(4), pop, pop の操作を行う。\n最後の pop で取り出される値はどれか。", "choices": ["1", "2", "3", "4"], "ans": 1, "exp": "push1,2,3で[1,2,3]。pop→3。push4で[1,2,4]。pop→4。pop→2。最後のpopは2。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "キュー(FIFO)に対して enqueue(A), enqueue(B), dequeue, enqueue(C), dequeue の操作を行う。\n2回目の dequeue で取り出される要素はどれか。", "choices": ["A", "B", "C", "空"], "ans": 1, "exp": "enqueue A,B→[A,B]。dequeue→A。enqueue C→[B,C]。dequeue→B。2回目はB。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "次の手続きは2つの変数の値を交換しようとしている。\n\n  x ← 5\n  y ← 8\n  tmp ← x\n  x ← y\n  y ← tmp\n\n手続き終了後の x, y の値の組はどれか。", "choices": ["x=5, y=8", "x=8, y=5", "x=5, y=5", "x=8, y=8"], "ans": 1, "exp": "tmp に x(5) を退避し、x に y(8) を代入、y に tmp(5) を代入。結果 x=8, y=5 と交換される。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "情報セキュリティのインシデント対応として、マルウェア感染が疑われる端末に対し最初に取るべき行動として最も適切なものはどれか。", "choices": ["端末を再起動して様子を見る", "ネットワークから切り離す(隔離する)", "重要ファイルを他のPCにコピーする", "ウイルス対策ソフトを後でまとめて実行する"], "ans": 1, "exp": "感染拡大や情報流出を防ぐため、まずネットワークから切り離して隔離するのが基本。被害の封じ込めを優先する。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "次の探索アルゴリズムは整列済み配列に対する二分探索である。\n要素数1000件の整列済み配列を二分探索するとき、最悪でも比較回数はおよそ何回以内に収まるか。\n(ヒント:2^10=1024)", "choices": ["3回", "10回", "100回", "1000回"], "ans": 1, "exp": "二分探索は範囲を半分ずつ絞るため最悪でもlog2(1000)≒10回程度。2^10=1024>1000より約10回。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "次の処理は、配列 a[1..n] に値 key が含まれるか線形探索で調べ、見つかればその添字、なければ -1 を返す。\n\n  i ← 1\n  while ( i ≦ n )\n    if ( a[i] = key )\n      return i\n    endif\n    i ← i + 1\n  endwhile\n  return -1\n\nこの処理の説明として誤っているものはどれか。", "choices": ["配列が整列済みである必要はない", "最悪計算量はO(n)である", "keyが先頭にあれば1回の比較で終わる", "必ず配列全体を最後まで走査する"], "ans": 3, "exp": "線形探索は見つかった時点でreturnするため、必ずしも全体を走査しない。整列不要・最悪O(n)・先頭一致なら1回で終了、は正しい。", "b": true, "exam": "B"}, {"cat": "科目B", "q": "二重ループの処理で、外側ループがn回、内側ループが毎回n回実行されるとき、内側の処理が実行される総回数はどれか。", "choices": ["n回", "2n回", "n^2回", "log n 回"], "ans": 2, "exp": "外側n回×内側n回=n^2回。よって計算量はO(n^2)となる。", "b": true, "exam": "B"}, {"cat": "基礎理論", "q": "10進数の 7 を3ビットの2進数で表すとどれか。", "choices": ["110", "101", "111", "011"], "ans": 2, "exp": "7=4+2+1=111(2)。3ビットすべて1。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数 10000 は10進数でいくつか。", "choices": ["8", "16", "32", "10"], "ans": 1, "exp": "10000(2)=2^4=16。", "exam": "A"}, {"cat": "基礎理論", "q": "16進1桁で表せる値の個数はどれか。", "choices": ["8", "10", "16", "32"], "ans": 2, "exp": "16進1桁は0〜Fの16通り。", "exam": "A"}, {"cat": "基礎理論", "q": "論理回路で、入力がすべて1のときだけ出力が0になる回路はどれか。", "choices": ["AND", "NAND", "OR", "NOR"], "ans": 1, "exp": "NANDはANDの否定。すべて1のとき0、それ以外は1。", "exam": "A"}, {"cat": "基礎理論", "q": "否定論理和(NOR)で、0 NOR 0 の結果はどれか。", "choices": ["0", "1", "不定", "2"], "ans": 1, "exp": "NORはORの否定。0 OR 0=0、その否定で1。", "exam": "A"}, {"cat": "基礎理論", "q": "計算結果が扱える範囲を超えてしまう誤りはどれか。", "choices": ["桁あふれ(オーバフロー)", "桁落ち", "情報落ち", "丸め誤差"], "ans": 0, "exp": "桁あふれは演算結果が表現可能な範囲を超えること。", "exam": "A"}, {"cat": "基礎理論", "q": "小数を有限桁で表すために最下位以下を四捨五入・切捨て等する際に生じる誤差はどれか。", "choices": ["丸め誤差", "桁落ち", "情報落ち", "打切り誤差"], "ans": 0, "exp": "丸め誤差は限られた桁数に収めるための端数処理で生じる誤差。", "exam": "A"}, {"cat": "基礎理論", "q": "無限級数などの計算を途中で打ち切ることで生じる誤差はどれか。", "choices": ["丸め誤差", "桁落ち", "打切り誤差", "情報落ち"], "ans": 2, "exp": "打切り誤差は本来無限に続く計算を有限回で止めることによる誤差。", "exam": "A"}, {"cat": "アルゴリズム", "q": "選択ソートの基本動作の説明として正しいものはどれか。", "choices": ["隣接要素を比較交換する", "未整列部分から最小(最大)を選び先頭と交換する", "基準値で分割を繰り返す", "2列を併合する"], "ans": 1, "exp": "選択ソートは未整列範囲から最小値を選んで先頭に置く操作を繰り返す。O(n^2)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "挿入ソートの説明として正しいものはどれか。", "choices": ["要素を整列済み部分の適切な位置に挿入する", "最小値を選び交換する", "基準で分割する", "2分木を作る"], "ans": 0, "exp": "挿入ソートは整列済み部分に新しい要素を正しい位置へ挿入していく。ほぼ整列済みデータに強い。", "exam": "A"}, {"cat": "アルゴリズム", "q": "クイックソートで分割の基準とする要素を何と呼ぶか。", "choices": ["ピボット", "ルート", "リーフ", "キー"], "ans": 0, "exp": "ピボット(基準値)を選び、それより小さい群と大きい群に分割して再帰的に整列する。", "exam": "A"}, {"cat": "アルゴリズム", "q": "2分探索木で、あるノードの左部分木に含まれる値の性質として正しいものはどれか。", "choices": ["そのノードより大きい", "そのノードより小さい", "そのノードと等しい", "順序は無関係"], "ans": 1, "exp": "2分探索木では左部分木はノードより小、右部分木はノードより大という性質をもつ。", "exam": "A"}, {"cat": "アルゴリズム", "q": "リストの末尾に要素を追加する操作の計算量が、末尾ポインタを持つ連結リストではどうなるか。", "choices": ["O(1)", "O(log n)", "O(n)", "O(n^2)"], "ans": 0, "exp": "末尾ポインタがあれば末尾追加はたどる必要がなくO(1)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "ハッシュ表で衝突を別の領域に連結して解決する方式はどれか。", "choices": ["オープンアドレス法", "チェイン法(連鎖法)", "線形探索法", "2分探索法"], "ans": 1, "exp": "チェイン法は同じハッシュ値の要素を連結リストでつなぐ。オープンアドレス法は空き場所を探す。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "固体メモリでHDDより高速・耐衝撃性に優れる補助記憶装置はどれか。", "choices": ["SSD", "DVD", "磁気テープ", "FD"], "ans": 0, "exp": "SSDはフラッシュメモリを使い、機械可動部がなく高速・低消費電力・耐衝撃。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "1台のサーバ上に複数の仮想マシンを稼働させる技術はどれか。", "choices": ["仮想化", "冗長化", "多重化", "分散処理"], "ans": 0, "exp": "仮想化は物理資源を論理的に分割・統合し複数の仮想環境を作る技術。", "exam": "A"}, {"cat": "システム構成", "q": "複数のコンピュータを連携させ1つのシステムのように高い性能・可用性を得る構成はどれか。", "choices": ["クラスタリング", "ミラーリング", "ストライピング", "スワッピング"], "ans": 0, "exp": "クラスタリングは複数台を束ねて負荷分散や高可用性を実現する。", "exam": "A"}, {"cat": "システム構成", "q": "利用者から見た処理の応答の速さを表す指標はどれか。", "choices": ["スループット", "レスポンスタイム", "稼働率", "MTBF"], "ans": 1, "exp": "レスポンスタイムは要求してから最初の応答が返るまでの時間。", "exam": "A"}, {"cat": "システム構成", "q": "オンラインで即時に処理し結果を返す処理形態はどれか。", "choices": ["バッチ処理", "リアルタイム(オンライン)処理", "遅延処理", "蓄積処理"], "ans": 1, "exp": "リアルタイム処理は要求に対し即時に処理・応答する。座席予約や銀行ATMなど。", "exam": "A"}, {"cat": "システム構成", "q": "平均故障間隔を表す指標はどれか。", "choices": ["MTBF", "MTTR", "SLA", "RTO"], "ans": 0, "exp": "MTBF(Mean Time Between Failures)は故障から次の故障までの平均稼働時間。MTTRは平均修復時間。", "exam": "A"}, {"cat": "ソフトウェア", "q": "利用者がGUIで操作する際、ウィンドウやアイコンなどを提供するソフトはどれか。", "choices": ["デバイスドライバ", "オペレーティングシステム", "コンパイラ", "ファームウェア"], "ans": 1, "exp": "OSはハードウェア管理やユーザインタフェース、ファイル管理など基盤機能を提供する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "特定の周辺機器を制御するためにOSへ組み込むソフトはどれか。", "choices": ["デバイスドライバ", "ミドルウェア", "ユーティリティ", "アプリケーション"], "ans": 0, "exp": "デバイスドライバはプリンタやグラフィックスなど機器を制御するためのソフト。", "exam": "A"}, {"cat": "ソフトウェア", "q": "OSとアプリの中間でデータベース接続や通信などの共通機能を提供するソフトはどれか。", "choices": ["ミドルウェア", "デバイスドライバ", "ファームウェア", "シェル"], "ans": 0, "exp": "ミドルウェアはOSとアプリの間で共通的なサービス(DB接続、Webサーバ等)を提供する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "ファイル名末尾の拡張子の役割として正しいものはどれか。", "choices": ["ファイルの作成日を示す", "ファイルの種類や形式を示す", "ファイルサイズを示す", "所有者を示す"], "ans": 1, "exp": "拡張子(.txt/.jpgなど)はファイルの種類・形式を示し、対応アプリの判別に使われる。", "exam": "A"}, {"cat": "データベース", "q": "表に新しい行を追加するSQL命令はどれか。", "choices": ["SELECT", "INSERT", "UPDATE", "DELETE"], "ans": 1, "exp": "INSERT INTOで新規行を挿入する。", "exam": "A"}, {"cat": "データベース", "q": "既存の行の値を変更するSQL命令はどれか。", "choices": ["SELECT", "INSERT", "UPDATE", "CREATE"], "ans": 2, "exp": "UPDATE ... SET ... WHERE ...で既存行の値を更新する。", "exam": "A"}, {"cat": "データベース", "q": "表から行を削除するSQL命令はどれか。", "choices": ["DROP", "DELETE", "REMOVE", "TRUNCATE のみ"], "ans": 1, "exp": "DELETE FROM ... WHERE ...で条件に合う行を削除する。DROPは表自体を削除。", "exam": "A"}, {"cat": "データベース", "q": "関係データベースで、ある属性の値が他の属性の値によって一意に定まる関係はどれか。", "choices": ["関数従属", "推移従属の否定", "多値従属", "結合従属"], "ans": 0, "exp": "関数従属はA→Bと表し、Aが決まればBが一意に定まる関係。正規化の基礎概念。", "exam": "A"}, {"cat": "データベース", "q": "トランザクション処理で更新を確定させる命令はどれか。", "choices": ["ロールバック", "コミット", "チェックポイント", "ロック"], "ans": 1, "exp": "コミットはトランザクションの更新を確定し永続化する。", "exam": "A"}, {"cat": "ネットワーク", "q": "Webサーバとブラウザ間で状態を維持するため、一連のアクセスをまとめて管理する単位はどれか。", "choices": ["パケット", "セッション", "フレーム", "データグラム"], "ans": 1, "exp": "セッションはログインから終了までの一連の通信状態を管理する単位。", "exam": "A"}, {"cat": "ネットワーク", "q": "データを一定サイズに分割して送る、パケット通信の利点はどれか。", "choices": ["必ず順番通り届く", "回線を効率的に共有できる", "暗号化が不要になる", "遅延がゼロになる"], "ans": 1, "exp": "パケット交換は1本の回線を複数通信で共有でき効率が高い。", "exam": "A"}, {"cat": "ネットワーク", "q": "MACアドレスについて正しい説明はどれか。", "choices": ["論理アドレスで動的に変わる", "NIC(ネットワーク機器)に固有の物理アドレス", "ドメイン名に対応する", "ルータが付与する"], "ans": 1, "exp": "MACアドレスはネットワーク機器に割り当てられた固有の物理アドレス(48ビット)。", "exam": "A"}, {"cat": "ネットワーク", "q": "ネットワークの伝送帯域(単位時間に送れるデータ量)を表す単位はどれか。", "choices": ["bps(ビット毎秒)", "dpi", "Hz", "FLOPS"], "ans": 0, "exp": "bps(bits per second)は1秒間に転送できるビット数で通信速度を表す。", "exam": "A"}, {"cat": "セキュリティ", "q": "公開鍵基盤(PKI)で、公開鍵が本人のものであることを証明する第三者機関はどれか。", "choices": ["認証局(CA)", "レジストラ", "ISP", "DNSサーバ"], "ans": 0, "exp": "認証局(CA)はディジタル証明書を発行し公開鍵の正当性を保証する。", "exam": "A"}, {"cat": "セキュリティ", "q": "SSL/TLS通信で利用される、Webサイトの正当性を示す電子データはどれか。", "choices": ["サーバ証明書(ディジタル証明書)", "セッションクッキー", "ワンタイムトークン", "ハッシュ値"], "ans": 0, "exp": "サーバ証明書(SSL証明書)はCAが発行し、サイトの正当性と暗号化通信を実現する。", "exam": "A"}, {"cat": "セキュリティ", "q": "重要情報を保管する区画への入退室を記録・制限する物理的対策はどれか。", "choices": ["入退室管理", "ファイアウォール", "暗号化", "アクセス制御リスト"], "ans": 0, "exp": "入退室管理は物理的セキュリティ対策。ICカードや生体認証で区画を保護する。", "exam": "A"}, {"cat": "セキュリティ", "q": "個人を特定できないよう情報を加工し、復元できないようにする処理はどれか。", "choices": ["匿名化", "暗号化", "ハッシュ化", "正規化"], "ans": 0, "exp": "匿名化(匿名加工)は個人を識別できないよう加工し復元を防ぐ。統計利用などで用いる。", "exam": "A"}, {"cat": "セキュリティ", "q": "災害や障害発生時に重要業務を継続・早期復旧するための計画はどれか。", "choices": ["BCP(事業継続計画)", "SLA", "RFP", "NDA"], "ans": 0, "exp": "BCP(Business Continuity Plan)は緊急時に事業を継続・復旧するための計画。", "exam": "A"}, {"cat": "セキュリティ", "q": "従業員が情報を持ち出すなど、組織内部の人間による脅威を何というか。", "choices": ["内部不正(内部脅威)", "標的型攻撃", "フィッシング", "DoS攻撃"], "ans": 0, "exp": "内部不正は権限をもつ内部者による情報持出し・不正アクセス等の脅威。アクセス管理やログ監視で対策する。", "exam": "A"}, {"cat": "マネジメント", "q": "変更要求を記録・評価・承認し、影響を管理するITサービス管理プロセスはどれか。", "choices": ["変更管理", "インシデント管理", "問題管理", "構成管理"], "ans": 0, "exp": "変更管理はシステムへの変更を統制し、リスクや影響を評価したうえで実施する。", "exam": "A"}, {"cat": "マネジメント", "q": "サービス停止などの事象を迅速に復旧させ業務影響を最小化するプロセスはどれか。", "choices": ["インシデント管理", "問題管理", "変更管理", "リリース管理"], "ans": 0, "exp": "インシデント管理はサービス回復を最優先に、迅速な復旧を目指す。原因究明は問題管理が担う。", "exam": "A"}, {"cat": "マネジメント", "q": "システム開発の見積りで、過去の類似プロジェクトの実績を基にする手法はどれか。", "choices": ["類推見積り(トップダウン)", "ファンクションポイント法", "ボトムアップ見積り", "三点見積り"], "ans": 0, "exp": "類推見積りは類似案件の実績から全体を概算する。初期段階で使いやすい。", "exam": "A"}, {"cat": "ストラテジ", "q": "新規性のある技術的アイデアを保護する権利はどれか。", "choices": ["特許権", "著作権", "商標権", "営業秘密"], "ans": 0, "exp": "特許権は新規かつ進歩性のある発明を保護する産業財産権。", "exam": "A"}, {"cat": "ストラテジ", "q": "商品やサービスの名称・ロゴを保護する権利はどれか。", "choices": ["特許権", "意匠権", "商標権", "著作権"], "ans": 2, "exp": "商標権は商品・役務の出所を示すマーク(名称・ロゴ)を保護する。", "exam": "A"}, {"cat": "ストラテジ", "q": "製品の形状やデザインを保護する権利はどれか。", "choices": ["特許権", "意匠権", "商標権", "実用新案権"], "ans": 1, "exp": "意匠権は物品の形状・模様・色彩などのデザインを保護する。", "exam": "A"}, {"cat": "ストラテジ", "q": "複数企業が資本や技術を出し合い新事業のために設立する会社はどれか。", "choices": ["子会社", "ジョイントベンチャー", "持株会社", "フランチャイズ"], "ans": 1, "exp": "ジョイントベンチャー(合弁会社)は複数企業が共同出資して設立する事業体。", "exam": "A"}, {"cat": "ストラテジ", "q": "業務プロセスを外部の専門業者に委託することを何というか。", "choices": ["アウトソーシング", "オフショア", "クラウドソーシング", "ニアショア"], "ans": 0, "exp": "アウトソーシングは自社業務を外部委託すること。SES・受託開発もこの形態に関わる。", "exam": "A"}, {"cat": "ストラテジ", "q": "ITを活用して既存のビジネスや組織を変革する取組みを表す用語はどれか。", "choices": ["DX(デジタルトランスフォーメーション)", "BPR", "CRM", "SCM"], "ans": 0, "exp": "DXはデジタル技術で製品・サービスやビジネスモデル、組織を変革する取組み。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数 111 に 1 を加えた結果(2進)はどれか。", "choices": ["1000", "110", "1001", "100"], "ans": 0, "exp": "111(2)=7。7+1=8=1000(2)。桁上がりが連鎖する。", "exam": "A"}, {"cat": "基礎理論", "q": "次のうち1バイトで表現できる情報量(状態数)はどれか。", "choices": ["16通り", "64通り", "128通り", "256通り"], "ans": 3, "exp": "1バイト=8ビット=2^8=256通り。", "exam": "A"}, {"cat": "アルゴリズム", "q": "計算量を表すO記法で、最も処理が速い(増え方が緩やか)のはどれか。", "choices": ["O(n^2)", "O(n)", "O(log n)", "O(n log n)"], "ans": 2, "exp": "増加の緩やかさはO(1)<O(log n)<O(n)<O(n log n)<O(n^2)。この中ではO(log n)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "フローチャートで処理の開始・終了を表す記号はどれか。", "choices": ["長方形", "ひし形", "端子(角丸)", "平行四辺形"], "ans": 2, "exp": "端子記号(角丸の長方形)が開始・終了を表す。", "exam": "A"}, {"cat": "システム構成", "q": "2台のシステムで同じ処理を並行実行し結果を照合する高信頼構成はどれか。", "choices": ["デュアルシステム", "デュプレックスシステム", "ホットスタンバイ", "コールドスタンバイ"], "ans": 0, "exp": "デュアルシステムは2系統で同一処理を行い結果照合する。片方故障でも継続でき信頼性が高い。", "exam": "A"}, {"cat": "ソフトウェア", "q": "ソースコードの内部構造を改善するが外部の振る舞いは変えない作業はどれか。", "choices": ["リファクタリング", "デバッグ", "コンパイル", "テスト"], "ans": 0, "exp": "リファクタリングは動作を変えずにコードの保守性・可読性を高める改善作業。", "exam": "A"}, {"cat": "開発技法", "q": "設計の妥当性を関係者で確認するため文書やコードを検討する活動はどれか。", "choices": ["レビュー", "リグレッション", "リリース", "デプロイ"], "ans": 0, "exp": "レビューは成果物を関係者で点検し欠陥を早期に発見する活動。", "exam": "A"}, {"cat": "開発技法", "q": "修正により既存機能が壊れていないか再確認するテストはどれか。", "choices": ["回帰テスト(リグレッションテスト)", "負荷テスト", "受入テスト", "探索的テスト"], "ans": 0, "exp": "回帰テストは変更後に既存機能が損なわれていないか確認するテスト。", "exam": "A"}, {"cat": "開発技法", "q": "システムが要求どおり動くか発注者側が確認する最終段階のテストはどれか。", "choices": ["単体テスト", "結合テスト", "システムテスト", "受入テスト"], "ans": 3, "exp": "受入テストは発注者・利用者が要件を満たすか確認し検収するテスト。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数 1.1(小数点付き)は10進数でいくつか。", "choices": ["1.1", "1.5", "1.2", "2.0"], "ans": 1, "exp": "整数部1=1、小数部0.1(2)=0.5。合計1.5。", "exam": "A"}, {"cat": "基礎理論", "q": "ビット列 0110 と 0011 のXORはどれか。", "choices": ["0101", "0010", "0111", "1001"], "ans": 0, "exp": "XORは桁ごとに異なれば1。0110 XOR 0011=0101。", "exam": "A"}, {"cat": "基礎理論", "q": "コンピュータ内部で負の整数を表すのに一般的に用いる表現はどれか。", "choices": ["符号なし2進", "2の補数", "BCD", "ASCII"], "ans": 1, "exp": "2の補数表現は加減算回路を簡素化でき、現代の多くのCPUで負数表現に用いる。", "exam": "A"}, {"cat": "基礎理論", "q": "状態数8を表すのに必要な最小ビット数はどれか。", "choices": ["2ビット", "3ビット", "4ビット", "8ビット"], "ans": 1, "exp": "2^3=8。3ビットで8通り表せる。", "exam": "A"}, {"cat": "基礎理論", "q": "文字コードでアルファベットや記号を7ビットで表す代表的な規格はどれか。", "choices": ["ASCII", "Unicode", "Shift_JIS", "EUC"], "ans": 0, "exp": "ASCIIは英数記号を7ビット(128文字)で表す基本的な文字コード。", "exam": "A"}, {"cat": "アルゴリズム", "q": "データ構造で、循環的に末尾が先頭につながるキューはどれか。", "choices": ["双方向リスト", "リングバッファ(環状キュー)", "2分木", "ハッシュ表"], "ans": 1, "exp": "リングバッファは固定長配列を環状に使い、末尾の次を先頭に戻して効率的に運用する。", "exam": "A"}, {"cat": "アルゴリズム", "q": "各ノードが前後両方向へのポインタをもつリストはどれか。", "choices": ["単方向リスト", "双方向リスト", "環状リスト", "木"], "ans": 1, "exp": "双方向リストは前後双方向にたどれ、削除や逆順走査が容易。", "exam": "A"}, {"cat": "アルゴリズム", "q": "複数の処理経路をすべてテストするホワイトボックス基準で、最も網羅性が高いものはどれか。", "choices": ["命令網羅", "分岐網羅", "条件網羅", "命令網羅と分岐網羅は同じ"], "ans": 2, "exp": "一般に網羅性は命令網羅<分岐網羅<条件網羅(複合条件網羅)の順に高くなる。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "複数コアを1つのCPUに集積し並列処理性能を高めたものはどれか。", "choices": ["マルチコアプロセッサ", "シングルコア", "コプロセッサ", "RISC"], "ans": 0, "exp": "マルチコアは複数の処理コアを1チップに集積し並列に処理する。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "命令の種類を絞り単純化して高速化を図るCPU設計思想はどれか。", "choices": ["CISC", "RISC", "VLIW", "SIMD"], "ans": 1, "exp": "RISCは単純な命令セットで1命令を高速実行する設計。CISCは複雑な命令を持つ。", "exam": "A"}, {"cat": "システム構成", "q": "利用者が増えてもサーバを追加して性能を拡張する考え方はどれか。", "choices": ["スケールアウト", "スケールアップ", "スケールダウン", "スケールイン"], "ans": 0, "exp": "スケールアウトはサーバ台数を増やして処理能力を拡張する。スケールアップは1台を高性能化する。", "exam": "A"}, {"cat": "システム構成", "q": "1台の性能を高めて処理能力を拡張する方法はどれか。", "choices": ["スケールアウト", "スケールアップ", "ロードバランス", "シャーディング"], "ans": 1, "exp": "スケールアップはCPUやメモリを増強し単体性能を上げる垂直スケーリング。", "exam": "A"}, {"cat": "ソフトウェア", "q": "インターネット経由でソフトウェアを利用する提供形態はどれか。", "choices": ["SaaS", "PaaS", "IaaS", "オンプレミス"], "ans": 0, "exp": "SaaSは完成したアプリをサービスとして提供する形態。PaaSは開発実行基盤、IaaSはインフラを提供。", "exam": "A"}, {"cat": "ソフトウェア", "q": "開発・実行環境(プラットフォーム)をサービスとして提供する形態はどれか。", "choices": ["SaaS", "PaaS", "IaaS", "DaaS"], "ans": 1, "exp": "PaaSはOSやミドルウェアなど開発実行基盤を提供する。", "exam": "A"}, {"cat": "ソフトウェア", "q": "サーバやストレージなどのインフラをサービスとして提供する形態はどれか。", "choices": ["SaaS", "PaaS", "IaaS", "BaaS"], "ans": 2, "exp": "IaaSは仮想サーバ・ストレージ・ネットワークなどインフラを提供する。", "exam": "A"}, {"cat": "データベース", "q": "NULL値の説明として正しいものはどれか。", "choices": ["数値のゼロを表す", "空文字を表す", "値が存在しない・未定義を表す", "必ず主キーに使う"], "ans": 2, "exp": "NULLは値が存在しない/未知であることを表す。0や空文字とは区別される。", "exam": "A"}, {"cat": "データベース", "q": "複数利用者の同時更新による不整合を防ぐ仕組みの総称はどれか。", "choices": ["排他制御", "正規化", "インデックス", "バックアップ"], "ans": 0, "exp": "排他制御(ロックなど)は同時アクセス時のデータ不整合を防ぐ。", "exam": "A"}, {"cat": "データベース", "q": "検索を高速化するために列に付ける索引はどれか。", "choices": ["ビュー", "インデックス", "トリガ", "シーケンス"], "ans": 1, "exp": "インデックスは検索を高速化する索引。更新時のオーバヘッドとのトレードオフがある。", "exam": "A"}, {"cat": "ネットワーク", "q": "通信内容を暗号化せず送ると生じる主なリスクはどれか。", "choices": ["処理が遅くなる", "盗聴・改ざんされる", "容量が増える", "アドレスが枯渇する"], "ans": 1, "exp": "平文通信は経路上で盗聴・改ざんされる危険がある。暗号化(TLS等)で対策する。", "exam": "A"}, {"cat": "ネットワーク", "q": "社内ネットワークと外部の間に置き、公開サーバを設置する緩衝地帯はどれか。", "choices": ["DMZ", "VLAN", "VPN", "NAT"], "ans": 0, "exp": "DMZ(非武装地帯)は内部網と外部網の間に設け、公開サーバを隔離して内部を守る。", "exam": "A"}, {"cat": "ネットワーク", "q": "複数の物理LANを論理的に分割・統合する技術はどれか。", "choices": ["VPN", "VLAN", "NAT", "DMZ"], "ans": 1, "exp": "VLANは物理構成に依存せず論理的にネットワークを分割・グループ化する。", "exam": "A"}, {"cat": "セキュリティ", "q": "アクセス権限の付与で、役割(ロール)単位で権限を管理する方式はどれか。", "choices": ["RBAC(ロールベースアクセス制御)", "MAC", "DAC", "ABAC"], "ans": 0, "exp": "RBACは役割に権限を割り当て、利用者を役割に紐づけて管理する。運用が容易。", "exam": "A"}, {"cat": "セキュリティ", "q": "誰が・いつ・何をしたかを記録し、不正の追跡や監査に使うものはどれか。", "choices": ["アクセスログ(監査ログ)", "キャッシュ", "セッション", "クッキー"], "ans": 0, "exp": "監査ログは操作の証跡を記録し、追跡・原因究明・抑止に役立つ。", "exam": "A"}, {"cat": "セキュリティ", "q": "受信メールの送信元ドメインの正当性を検証する技術はどれか。", "choices": ["SPF/DKIM/DMARC", "SSL", "VPN", "NAT"], "ans": 0, "exp": "SPF・DKIM・DMARCは送信ドメイン認証技術で、なりすましメール対策に用いる。", "exam": "A"}, {"cat": "セキュリティ", "q": "パスワードをそのまま保存せず、一方向関数で変換して保管する手法はどれか。", "choices": ["暗号化", "ハッシュ化", "圧縮", "符号化"], "ans": 1, "exp": "ハッシュ化は元に戻せない一方向変換でパスワードを保管する。ソルトの併用が推奨される。", "exam": "A"}, {"cat": "マネジメント", "q": "システム運用で、構成要素(機器・ソフト・設定)の情報を正確に把握・管理するプロセスはどれか。", "choices": ["構成管理", "変更管理", "リリース管理", "容量管理"], "ans": 0, "exp": "構成管理はCI(構成品目)の情報を維持し、他プロセスへ正確な情報を提供する。", "exam": "A"}, {"cat": "マネジメント", "q": "将来の需要を予測しリソースを最適化するITサービス管理プロセスはどれか。", "choices": ["容量管理(キャパシティ管理)", "可用性管理", "変更管理", "問題管理"], "ans": 0, "exp": "容量管理は需要予測に基づきリソースを過不足なく確保する。", "exam": "A"}, {"cat": "ストラテジ", "q": "顧客との関係を管理し満足度・売上向上を図る仕組みはどれか。", "choices": ["CRM", "SCM", "ERP", "SFA"], "ans": 0, "exp": "CRM(顧客関係管理)は顧客情報を一元管理し関係強化を図る。", "exam": "A"}, {"cat": "ストラテジ", "q": "企業の経営資源を統合管理し業務効率化を図るシステムはどれか。", "choices": ["ERP", "CRM", "SCM", "BI"], "ans": 0, "exp": "ERPは会計・人事・販売・在庫など基幹業務を統合管理する。", "exam": "A"}, {"cat": "ストラテジ", "q": "原材料調達から販売までの供給連鎖全体を最適化する管理はどれか。", "choices": ["SCM", "CRM", "ERP", "CTI"], "ans": 0, "exp": "SCM(サプライチェーンマネジメント)は供給連鎖全体を最適化し在庫・納期を改善する。", "exam": "A"}, {"cat": "ストラテジ", "q": "蓄積データを分析し経営の意思決定を支援する仕組みはどれか。", "choices": ["BI(ビジネスインテリジェンス)", "RPA", "CRM", "SCM"], "ans": 0, "exp": "BIは大量データを分析・可視化し経営判断を支援する。", "exam": "A"}, {"cat": "ストラテジ", "q": "定型的なPC業務をソフトウェアロボットで自動化する技術はどれか。", "choices": ["RPA", "AI", "IoT", "VR"], "ans": 0, "exp": "RPA(Robotic Process Automation)は反復的な事務作業を自動化する。", "exam": "A"}, {"cat": "ストラテジ", "q": "あらゆるモノをネットにつなぎデータを収集・活用する概念はどれか。", "choices": ["IoT", "AI", "RPA", "DX"], "ans": 0, "exp": "IoT(Internet of Things)はセンサ等を備えた機器をネット接続しデータを収集・制御する。", "exam": "A"}, {"cat": "ストラテジ", "q": "大量データから規則性や知見を見いだす技術・活動はどれか。", "choices": ["データマイニング", "正規化", "バックアップ", "エンコード"], "ans": 0, "exp": "データマイニングは大量データから有用なパターンや相関を発見する。", "exam": "A"}, {"cat": "基礎理論", "q": "8ビットの2進数で表せる符号付き整数(2の補数)の範囲はどれか。", "choices": ["0〜255", "-127〜127", "-128〜127", "-255〜255"], "ans": 2, "exp": "8ビット2の補数は-128〜+127の256通りを表す。", "exam": "A"}, {"cat": "基礎理論", "q": "2進数 1010 を右に1ビット論理シフトした結果(2進)はどれか。", "choices": ["0101", "10100", "1011", "0010"], "ans": 0, "exp": "右1ビットシフトで各桁が右へ移動し最上位に0が入る。1010→0101(=5)。", "exam": "A"}, {"cat": "アルゴリズム", "q": "データ件数が2倍になると処理時間がほぼ2倍になる計算量はどれか。", "choices": ["O(1)", "O(log n)", "O(n)", "O(n^2)"], "ans": 2, "exp": "O(n)は線形で、件数に比例して時間が増える。2倍の件数で約2倍の時間。", "exam": "A"}, {"cat": "コンピュータ構成", "q": "タッチパネルやマウスのように、人がコンピュータへ指示を与える装置はどれか。", "choices": ["入力装置", "出力装置", "記憶装置", "演算装置"], "ans": 0, "exp": "入力装置は人や外部からデータ・指示をコンピュータに取り込む装置。", "exam": "A"}, {"cat": "システム構成", "q": "待機系を電源OFFまたは未起動で用意し、障害時に起動・切替する方式はどれか。", "choices": ["ホットスタンバイ", "ウォームスタンバイ", "コールドスタンバイ", "デュアル"], "ans": 2, "exp": "コールドスタンバイは待機系を停止状態で備え、障害時に起動する。切替に時間がかかるが低コスト。", "exam": "A"}, {"cat": "ソフトウェア", "q": "複数アプリで共通利用できる、再利用可能なプログラム部品の集まりはどれか。", "choices": ["ライブラリ", "コンパイラ", "シェル", "カーネル"], "ans": 0, "exp": "ライブラリは汎用的な関数・部品をまとめたもので、複数プログラムから再利用される。", "exam": "A"}, {"cat": "データベース", "q": "2つの表の共通する行(両方に存在する行)だけを取り出す集合演算はどれか。", "choices": ["和(UNION)", "積(INTERSECT)", "差(EXCEPT)", "結合"], "ans": 1, "exp": "積(INTERSECT)は両方の表に共通して存在する行を返す。", "exam": "A"}, {"cat": "ネットワーク", "q": "電子メールアドレスの「@」より後ろが表すものはどれか。", "choices": ["ユーザ名", "ドメイン名", "パスワード", "プロトコル名"], "ans": 1, "exp": "メールアドレスは ユーザ名@ドメイン名 の形式。@の後ろがドメイン名。", "exam": "A"}, {"cat": "セキュリティ", "q": "重要データを定期的に複製・保管し、消失時に復元できるようにする対策はどれか。", "choices": ["バックアップ", "暗号化", "圧縮", "ミラーリングのみ"], "ans": 0, "exp": "バックアップはデータの複製を保管し、障害・誤削除・ランサムウェア被害から復旧できるようにする。", "exam": "A"}, {"cat": "マネジメント", "q": "システム障害の根本原因を究明し再発を防止するITサービス管理プロセスはどれか。", "choices": ["インシデント管理", "問題管理", "変更管理", "構成管理"], "ans": 1, "exp": "問題管理はインシデントの根本原因を分析し恒久対策を講じて再発を防ぐ。", "exam": "A"}];
+const CATS = [...new Set(BANK.filter(q=>q.exam==='A').map(q=>q.cat))];
+
+// ---- helpers ----
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmtTime(s){const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+
+// ---- state ----
+let state=null, timerId=null;
+let curExam='A';
+
+// ---- init start screen ----
+$('poolCount').textContent=BANK.length;
+(function(){
+  const sel=$('catSel');
+  CATS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+  // breakdown
+  const counts={}; BANK.forEach(q=>counts[q.cat]=(counts[q.cat]||0)+1);
+  const total=BANK.length;
+  const bd=$('catBreakdown');
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([c,n])=>{
+    const d=document.createElement('div');d.className='cat-row';
+    d.innerHTML=`<div class="lab"><span>${c}</span><span>${n}問</span></div>
+      <div class="bar"><i style="width:${(n/Math.max(...Object.values(counts))*100)}%;background:linear-gradient(90deg,var(--accent),#6ad0ff)"></i></div>`;
+    bd.appendChild(d);
+  });
+  updateAvail();
+})();
+
+[...$('examSeg').querySelectorAll('button')].forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    [...$('examSeg').querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
+    btn.classList.add('on'); curExam=btn.dataset.ex;
+    const desc={A:'科目A：テクノロジ・マネジメント・ストラテジ全般の四択問題。本番は60問/90分。',
+      B:'科目B：疑似言語・アルゴリズム・情報セキュリティの読解問題。本番は20問/100分。',
+      AB:'科目AとBを混ぜて出題します。総合力の確認に。'};
+    $('examDesc').textContent=desc[curExam];
+    $('catSel').disabled = curExam!=='A';
+    updateAvail();
+  });
+});
+$('catSel').addEventListener('change',updateAvail);
+
+function poolFor(){
+  let p = BANK.filter(q=> curExam==='AB' ? true : q.exam===curExam);
+  const c=$('catSel').value;
+  if(curExam==='A' && c!=='ALL') p=p.filter(q=>q.cat===c);
+  return p;
+}
+function updateAvail(){
+  const n=poolFor().length;
+  $('availHint').textContent=`この条件で出題可能：${n}問`;
+  const inp=$('numQ'); inp.max=n; if(+inp.value>n) inp.value=n;
+}
+
+// ---- start exam ----
+$('startBtn').addEventListener('click',()=>{
+  const pool=poolFor();
+  let n=Math.min(Math.max(1,+$('numQ').value||1),pool.length);
+  const mins=Math.max(0,+$('numMin').value||0);
+  const fb=$('fbMode').value;
+  const picked=shuffle(pool).slice(0,n).map(q=>{
+    const order=shuffle(q.choices.map((_,i)=>i));
+    return {ref:q, order, sel:null, // sel = displayed index
+            correctDisp: order.indexOf(q.ans)};
+  });
+  state={items:picked, i:0, fb, mins, secLeft:mins*60, used:0, finished:false, perTime:new Array(n).fill(0), enter:Date.now()};
+  $('startScreen').classList.add('hidden');
+  $('resultScreen').classList.add('hidden');
+  $('examScreen').classList.remove('hidden');
+  $('modeBadge').classList.remove('hidden');
+  $('modeBadge').textContent={A:'科目A',B:'科目B',AB:'A＋B'}[curExam];
+  $('totNo').textContent=n;
+  buildNav();
+  if(mins>0){startTimer();} else {$('timer').innerHTML='<span class="ic">∞</span><span>無制限</span>';}
+  render();
+  window.scrollTo(0,0);
+});
+
+function startTimer(){
+  clearInterval(timerId);
+  const t=$('timer');
+  timerId=setInterval(()=>{
+    state.secLeft--; state.used++;
+    if(state.items[state.i]) state.perTime[state.i]++;
+    $('timeVal').textContent=fmtTime(Math.max(0,state.secLeft));
+    t.classList.toggle('warn', state.secLeft<=120 && state.secLeft>30);
+    t.classList.toggle('danger', state.secLeft<=30);
+    if(state.secLeft<=0){clearInterval(timerId);finish(true);}
+  },1000);
+  $('timeVal').textContent=fmtTime(state.secLeft);
+}
+
+function buildNav(){
+  const g=$('navGrid'); g.innerHTML='';
+  state.items.forEach((it,idx)=>{
+    const b=document.createElement('button'); b.textContent=idx+1;
+    b.addEventListener('click',()=>{state.i=idx;render();});
+    g.appendChild(b);
+  });
+}
+function refreshNav(){
+  [...$('navGrid').children].forEach((b,idx)=>{
+    b.className=''; if(idx===state.i)b.classList.add('cur');
+    if(state.items[idx].sel!==null)b.classList.add('answered');
+  });
+}
+
+function render(){
+  const it=state.items[state.i], q=it.ref;
+  $('curNo').textContent=state.i+1;
+  $('curCat').textContent=q.cat;
+  $('examTag').textContent = q.exam==='B'?'科目B':'科目A';
+  $('qText').textContent=q.q;
+  $('progBar').style.width=((state.i+1)/state.items.length*100)+'%';
+  const ans=state.items.filter(x=>x.sel!==null).length;
+  $('answeredCount').textContent='回答済 '+ans+' / '+state.items.length;
+
+  const wrap=$('choices'); wrap.innerHTML='';
+  const reveal = state.fb==='instant' && it.sel!==null;
+  it.order.forEach((origIdx,dispIdx)=>{
+    const div=document.createElement('div'); div.className='choice';
+    const letter='アイウエオ'[dispIdx]||(dispIdx+1);
+    div.innerHTML=`<span class="dot"></span><span><small>${letter}.</small> ${q.choices[origIdx]}</span>`;
+    if(it.sel===dispIdx)div.classList.add('sel');
+    if(reveal){
+      if(dispIdx===it.correctDisp){div.classList.add('correct');div.innerHTML+='<span class="mark">正解</span>';}
+      else if(it.sel===dispIdx){div.classList.add('wrong');div.innerHTML+='<span class="mark">不正解</span>';}
+      div.style.cursor='default';
+    }else{
+      div.addEventListener('click',()=>{ select(dispIdx); });
+    }
+    wrap.appendChild(div);
+  });
+
+  // explanation
+  const ex=$('explain'); ex.className='explain';
+  if(reveal){
+    const ok=it.sel===it.correctDisp;
+    ex.classList.add('show', ok?'ok':'ng');
+    $('exHead').textContent = ok?'◎ 正解です':'× 不正解';
+    $('exBody').textContent = q.exp;
+  }
+
+  $('prevBtn').disabled=state.i===0;
+  $('nextBtn').textContent = state.i===state.items.length-1 ? '最後の問題' : '次へ →';
+  refreshNav();
+}
+
+function select(dispIdx){
+  const it=state.items[state.i];
+  if(state.fb==='instant' && it.sel!==null) return; // lock after answer
+  it.sel=dispIdx;
+  render();
+}
+
+$('prevBtn').addEventListener('click',()=>{if(state.i>0){state.i--;render();window.scrollTo(0,0);}});
+$('nextBtn').addEventListener('click',()=>{
+  if(state.i<state.items.length-1){state.i++;render();window.scrollTo(0,0);}
+  else{render();}
+});
+$('finishBtn').addEventListener('click',()=>{
+  const blank=state.items.filter(x=>x.sel===null).length;
+  if(blank>0 && !confirm(`未回答が${blank}問あります。採点しますか？`))return;
+  finish(false);
+});
+
+function finish(timeUp){
+  if(state.finished)return; state.finished=true;
+  clearInterval(timerId);
+  const items=state.items;
+  let correct=0,wrong=0,blank=0;
+  const catAgg={};
+  items.forEach(it=>{
+    const c=it.ref.cat; catAgg[c]=catAgg[c]||{n:0,c:0};
+    catAgg[c].n++;
+    if(it.sel===null)blank++;
+    else if(it.sel===it.correctDisp){correct++;catAgg[c].c++;}
+    else wrong++;
+  });
+  const total=items.length;
+  const pct=Math.round(correct/total*100);
+  const elapsed = state.mins>0 ? state.used : Math.floor((Date.now()-state.enter)/1000);
+
+  $('examScreen').classList.add('hidden');
+  $('resultScreen').classList.remove('hidden');
+  $('modeBadge').textContent='RESULT';
+  $('scorePct').textContent=pct;
+  $('scoreRaw').textContent=`${correct} / ${total} 問正解`;
+  $('elapsed').textContent=fmtTime(elapsed);
+
+  const v=$('verdict'); const pass=pct>=60;
+  v.className='verdict '+(pass?'pass':'fail');
+  v.textContent = pass? `合格ライン（60%）到達！ ${timeUp?'（時間切れ）':''}` : `合格ライン（60%）まであと ${60-pct} ポイント ${timeUp?'（時間切れ）':''}`;
+
+  $('sCorrect').textContent=correct+'問';
+  $('sWrong').textContent=wrong+'問';
+  $('sBlank').textContent=blank+'問';
+  $('sAvg').textContent=fmtTime(Math.round(elapsed/total))+' /問';
+
+  // cat stats
+  const cs=$('catStats'); cs.innerHTML='';
+  Object.entries(catAgg).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).forEach(([c,o])=>{
+    const r=Math.round(o.c/o.n*100);
+    const col = r>=60?'var(--ok)': r>=40?'var(--warn)':'var(--ng)';
+    const d=document.createElement('div'); d.className='cat-row';
+    d.innerHTML=`<div class="lab"><span>${c}</span><span>${o.c}/${o.n}（${r}%）</span></div>
+      <div class="bar"><i style="width:${r}%;background:${col}"></i></div>`;
+    cs.appendChild(d);
+  });
+
+  // advice
+  const weak=Object.entries(catAgg).filter(([,o])=>o.c/o.n<0.6).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).map(([c])=>c);
+  let adv='';
+  if(pct>=80) adv='非常に良い結果です。安定して合格ラインを超えています。';
+  else if(pass) adv='合格ラインに到達しています。取りこぼした分野を重点的に復習するとさらに安定します。';
+  else adv='合格ラインまであと一歩です。まずは間違えた問題の解説を読み、苦手分野を集中的に演習しましょう。';
+  if(weak.length) adv+='\n\n■ 重点復習をおすすめする分野\n・'+weak.slice(0,4).join('\n・');
+  if(blank>0) adv+='\n\n■ 未回答が'+blank+'問ありました。本番では時間配分を意識し、分からない問題も必ずマークしましょう。';
+  $('advice').textContent=adv;
+
+  buildReview('all');
+  window.scrollTo(0,0);
+}
+
+let revFilter='all';
+[...$('revSeg').querySelectorAll('button')].forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    [...$('revSeg').querySelectorAll('button')].forEach(x=>x.classList.remove('on'));
+    btn.classList.add('on'); revFilter=btn.dataset.f; buildReview(revFilter);
+  });
+});
+function buildReview(f){
+  const list=$('reviewList'); list.innerHTML='';
+  state.items.forEach((it,idx)=>{
+    const q=it.ref;
+    const ok = it.sel===it.correctDisp;
+    const blank = it.sel===null;
+    if(f==='wrong' && ok) return;
+    const yourTxt = blank? '（未回答）' : q.choices[it.order[it.sel]];
+    const corrTxt = q.choices[q.ans];
+    const d=document.createElement('div'); d.className='review-item';
+    const pill = ok? '<span class="pill ok">正解</span>' : (blank?'<span class="pill ng">未回答</span>':'<span class="pill ng">不正解</span>');
+    d.innerHTML=`<div class="q">${pill}<span class="tag">${q.cat}</span> 第${idx+1}問<br>${q.q.replace(/</g,'&lt;')}</div>
+      <div class="a">${ ok?'':'<span class="your">あなた：'+yourTxt+'</span><br>'}<span class="corr">正解：${corrTxt}</span></div>
+      <div class="ex">${q.exp}</div>`;
+    list.appendChild(d);
+  });
+  if(!list.children.length) list.innerHTML='<p class="hint">該当する問題はありません（全問正解！）。</p>';
+}
+
+$('retryBtn').addEventListener('click',()=>$('startBtn').click());
+$('homeBtn').addEventListener('click',()=>{
+  $('resultScreen').classList.add('hidden');
+  $('startScreen').classList.remove('hidden');
+  $('modeBadge').textContent='START';
+  $('modeBadge').classList.add('hidden');
+  window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>
